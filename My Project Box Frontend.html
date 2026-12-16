@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>My Project Box · Build Command</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 720px; margin: 0 auto; padding-bottom: 64px; }
+
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    header h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    header span { font-size: 0.75rem; color: var(--accent); background: rgba(56,189,248,0.12); padding: 3px 8px; border-radius: 99px; font-weight: 600; }
+
+    .top-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .top-tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 10px 8px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center; }
+    .top-tab.active { background: var(--surface-alt); color: var(--accent); border-color: var(--accent); }
+
+    .todo-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; transition: transform 0.12s, box-shadow 0.12s; }
+    .todo-item.prio-high { border-left: 4px solid var(--red); }
+    .todo-item.prio-normal { border-left: 4px solid var(--amber); }
+    .todo-item.prio-low { border-left: 4px solid var(--border); }
+    .todo-item.done-item { opacity: 0.55; }
+    .todo-item.dragging, .project-card.dragging { opacity: 0.92; transform: scale(1.015); box-shadow: 0 10px 28px rgba(56,189,248,0.35); border-color: var(--accent) !important; z-index: 50; position: relative; }
+    .drag-over-above { border-top: 3px solid var(--accent) !important; }
+    .drag-over-below { border-bottom: 3px solid var(--accent) !important; }
+    .drag-handle { touch-action: none; cursor: grab; color: var(--muted); font-size: 1.2rem; line-height: 1; padding: 4px 6px; border-radius: 6px; user-select: none; -webkit-user-select: none; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .drag-handle:active { cursor: grabbing; color: var(--accent); background: rgba(56,189,248,0.12); }
+    .todo-top { display: flex; align-items: center; gap: 10px; }
+    .todo-top input[type="checkbox"] { width: 21px; height: 21px; accent-color: var(--green); flex-shrink: 0; cursor: pointer; }
+    .todo-text { flex: 1; font-size: 1.08rem; font-weight: 700; line-height: 1.35; cursor: pointer; }
+    .todo-expand-btn { background: transparent; border: none; color: var(--muted); font-size: 1.05rem; padding: 4px 8px; flex-shrink: 0; }
+    .todo-dropdown { border-top: 1px solid rgba(51,65,85,0.6); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .todo-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding-left: 4px; }
+    .prio-pill { padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; border: 1px solid transparent; }
+    .prio-pill.high { background: rgba(239,68,68,0.18); color: var(--red); border-color: rgba(239,68,68,0.4); }
+    .prio-pill.normal { background: rgba(245,158,11,0.18); color: var(--amber); border-color: rgba(245,158,11,0.4); }
+    .prio-pill.low { background: rgba(148,163,184,0.15); color: var(--muted); border-color: var(--border); }
+    .todo-actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .icon-btn { padding: 5px 8px; font-size: 0.78rem; background: var(--bg); }
+
+    .section-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); cursor: pointer; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    button { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+    button:active { transform: scale(0.98); }
+    button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    button.success { background: var(--green); color: #0f172a; border-color: var(--green); }
+    button.small { padding: 5px 9px; font-size: 0.78rem; }
+
+    .search-bar { display: flex; gap: 8px; margin-top: 10px; }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 0.92rem; }
+    textarea.code-area { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8rem; line-height: 1.45; min-height: 240px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .cat-pill { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; border: 1px solid transparent; background: var(--bg); }
+    .cat-pill.active { border-color: var(--accent); background: rgba(56,189,248,0.12); }
+    .cat-count { background: var(--surface-alt); padding: 2px 7px; border-radius: 99px; font-size: 0.75rem; color: var(--muted); }
+
+    .project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; transition: transform 0.12s, box-shadow 0.12s; }
+    .project-card.in-progress { border-color: var(--amber); }
+    .card-summary { padding: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 10px; }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .card-meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.75rem; color: var(--muted); align-items: center; }
+    .badge { padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.72rem; }
+    .badge.Planned { background: rgba(148,163,184,0.18); color: var(--muted); }
+    .badge.InProgress { background: rgba(245,158,11,0.2); color: var(--amber); }
+    .badge.Done { background: rgba(34,197,94,0.2); color: var(--green); }
+
+    .card-body { border-top: 1px solid var(--border); padding: 12px; background: #162032; }
+    .control-strip { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .scale-group { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+    .scale-btn { padding: 4px 8px; font-size: 0.78rem; }
+    .scale-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; }
+    summary { padding: 10px 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::-webkit-details-marker { display: none; }
+    .details-content { padding: 10px 12px; border-top: 1px solid var(--border); }
+
+    .check-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(51,65,85,0.5); font-size: 0.88rem; gap: 8px; }
+    .check-item:last-child { border-bottom: none; }
+    .check-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+    .check-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--green); }
+    .owned-tag { font-size: 0.7rem; color: var(--green); background: rgba(34,197,94,0.12); padding: 2px 6px; border-radius: 4px; }
+
+    .phase-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .phase-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .phase-title { font-weight: 700; font-size: 0.92rem; color: var(--accent); }
+
+    .thumb-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .thumb-card { min-width: 120px; max-width: 120px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; text-decoration: none; color: var(--text); flex-shrink: 0; }
+    .thumb-img { width: 100%; height: 68px; object-fit: cover; background: #0b1120; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: var(--muted); }
+    .thumb-caption { padding: 5px; font-size: 0.72rem; font-weight: 600; line-height: 1.2; }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 8px; }
+    .photo-tile { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #0b1120; aspect-ratio: 1 / 1; }
+    .photo-tile img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; display: block; }
+    .photo-del { position: absolute; top: 4px; right: 4px; background: rgba(2,6,23,0.82); color: var(--red); border: 1px solid rgba(239,68,68,0.5); border-radius: 6px; padding: 2px 6px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+    .todo-photo-strip { display: flex; gap: 6px; overflow-x: auto; padding-top: 2px; }
+    .todo-photo-thumb { position: relative; width: 56px; height: 56px; border-radius: 7px; overflow: hidden; border: 1px solid var(--border); flex-shrink: 0; }
+    .todo-photo-thumb img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+    .gemini-bar { display: flex; gap: 6px; flex-wrap: wrap; background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.4); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; align-items: center; justify-content: space-between; }
+    .step-list { list-style: none; padding-left: 0; font-size: 0.88rem; line-height: 1.45; color: #e2e8f0; }
+    .step-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(51,65,85,0.4); }
+    .step-item:last-child { border-bottom: none; }
+    .step-item input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+    .step-num { font-weight: 800; color: var(--accent); min-width: 18px; }
+    .step-done { text-decoration: line-through; color: var(--muted); }
+
+    .timer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.85rem; }
+    .timer-readout { font-weight: 800; color: var(--amber); font-size: 0.96rem; }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .calc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .calc-result { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.85rem; color: var(--green); font-weight: 700; line-height: 1.4; }
+    .spec-pill { display: block; background: var(--bg); border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px; font-size: 0.88rem; line-height: 1.4; margin: 5px 0; color: var(--text); }
+    .backup-warn { background: rgba(245,158,11,0.15); border: 1px solid var(--amber); color: var(--amber); padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #020617; border: 1px solid var(--accent); color: var(--text); padding: 10px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; z-index: 999; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+    .modal { position: fixed; inset: 0; background: rgba(2,6,23,0.85); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 900; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; }
+    .modal-box h3 { margin-bottom: 10px; font-size: 1.05rem; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🛠️ My Project Box</h1>
+  <span id="totalBadge">0 Projects</span>
+</header>
+
+<!-- Top Navigation Tabs -->
+<div class="top-tabs">
+  <button class="top-tab active" id="tabProjects" onclick="switchTopTab('projects')">📋 Projects</button>
+  <button class="top-tab" id="tabTodos" onclick="switchTopTab('todos')">✅ To-Do (<span id="todoTabCount">0</span>)</button>
+  <button class="top-tab" id="tabCodespace" onclick="switchTopTab('codespace')">&lt;/&gt; Codespace</button>
+</div>
+
+<!-- PROJECTS TAB -->
+<div id="projectsView">
+  <div class="section-box">
+    <div class="section-header" onclick="toggleSection('importPanel', 'toggleImportBtn')">
+      <span>Manual Entry / Import Project</span>
+      <button class="small" id="toggleImportBtn" onclick="event.stopPropagation(); toggleSection('importPanel', 'toggleImportBtn')">Show ▾</button>
+    </div>
+    <div id="importPanel" style="display:none; margin-top:10px;">
+      <div class="form-group">
+        <label>YouTube Video or Guide URL</label>
+        <input type="url" id="importUrlInput" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." />
+      </div>
+      <div class="btn-row" style="margin-top:6px; margin-bottom:10px;">
+        <button class="primary" onclick="importFromUrlInput()">⚡ Auto-Fill & Save Project</button>
+        <button onclick="pasteFromClipboard()">📋 Paste from Clipboard</button>
+        <button onclick="openManualModal()">➕ Manual Entry</button>
+      </div>
+      <div class="form-group" style="margin-bottom:4px;">
+        <label>🎙️ Voice Dictation or Pasted Notes → Auto-Extract Tools, Materials & Steps</label>
+        <div style="display:flex; gap:6px; align-items:flex-start;">
+          <textarea id="voiceTextInput" rows="3" placeholder="Tap mic button or use keyboard voice dictation to describe materials, quantities, tools, and steps..."></textarea>
+          <button class="small" id="voiceDictateBtn" style="flex-shrink:0; padding:10px;" onclick="toggleVoiceDictation()" title="Speak Project Details">🎙️ Speak</button>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="success small" onclick="extractFromVoiceOrText()">✨ Gather Materials, Tools & Steps</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-box">
+    <div class="section-header" onclick="toggleBrowse()">
+      <span>Search & Categories</span>
+      <button class="small" id="toggleBrowseBtn" onclick="event.stopPropagation(); toggleBrowse()">Show ▾</button>
+    </div>
+    <div id="browsePanel" style="display:none;">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search builds, tools, or materials..." oninput="renderProjects()" />
+        <button class="small" onclick="clearFilters()">Reset</button>
+      </div>
+      <div class="cat-grid" id="categoryGrid"></div>
+    </div>
+  </div>
+
+  <div id="pinnedSection" style="display:none; margin-bottom: 12px;">
+    <div class="section-header" style="margin-bottom:6px; color: var(--amber); cursor:default;">
+      <span>⚡ Active Builds (Pinned)</span>
+      <button class="small success" onclick="copyAllActiveHardwareList()">🛒 Copy All Active Buy List</button>
+    </div>
+    <div id="pinnedList"></div>
+  </div>
+
+  <div id="projectList"></div>
+</div>
+
+<!-- TO-DO TAB -->
+<div id="todosView" style="display:none;">
+  <div class="section-box">
+    <div class="section-header" onclick="toggleSection('quickAddPanel', 'toggleQuickAddBtn')">
+      <span>Quick Add Task</span>
+      <button class="small" id="toggleQuickAddBtn" onclick="event.stopPropagation(); toggleSection('quickAddPanel', 'toggleQuickAddBtn')">Show ▾</button>
+    </div>
+    <div id="quickAddPanel" style="display:none; margin-top:10px;">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <input type="text" id="newTodoText" placeholder="Add a home, yard, or xLights task..." onkeydown="if(event.key==='Enter') addTodoItem()" />
+        <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:6px;">
+          <select id="newTodoCat"></select>
+          <select id="newTodoPrio">
+            <option value="high">🔴 High Priority</option>
+            <option value="normal" selected>🟡 Normal Priority</option>
+            <option value="low">⚪ Low Priority</option>
+          </select>
+          <button class="primary" onclick="addTodoItem()">➕ Add</button>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button class="small primary" id="notifPermBtn" onclick="requestNotifPermission()">🔔 Enable Alerts</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-box">
+    <div class="section-header" onclick="toggleSection('todoFilterPanel', 'toggleTodoFilterBtn')">
+      <span>Filter & Priority Actions</span>
+      <button class="small" id="toggleTodoFilterBtn" onclick="event.stopPropagation(); toggleSection('todoFilterPanel', 'toggleTodoFilterBtn')">Show ▾</button>
+    </div>
+    <div id="todoFilterPanel" style="display:none; margin-top:10px;">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <select id="todoFilterPrio" onchange="renderTodos()">
+          <option value="ALL">All Priorities</option>
+          <option value="high">🔴 High Priority Only</option>
+          <option value="normal">🟡 Normal Priority Only</option>
+          <option value="low">⚪ Low Priority Only</option>
+        </select>
+        <select id="todoFilterCat" onchange="renderTodos()"></select>
+      </div>
+      <div class="btn-row">
+        <button class="small" onclick="sortTodosByPriority()">⚡ Auto-Sort High → Low</button>
+        <button class="small" onclick="copyTodoChecklist()">📋 Copy Active List</button>
+        <button class="small" id="toggleDoneTodosBtn" onclick="toggleShowDoneTodos()">Show Completed</button>
+        <button class="small" onclick="sendPriorityDigestNotif()">📣 Send Priority Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="todoList"></div>
+</div>
+
+<!-- CODESPACE TAB -->
+<div id="codespaceView" style="display:none;">
+  <div class="section-box">
+    <div class="section-header" style="cursor:default;">
+      <span>Codespace · JSON, Garage Stock & Config</span>
+      <span id="csStatus" style="color:var(--green); font-size:0.75rem;">Ready</span>
+    </div>
+
+    <div id="backupWarning" class="backup-warn" style="display:none;">
+      <span>⚠️ Over 14 days since last JSON backup.</span>
+      <button class="small" onclick="downloadCodespaceJson()">Export Now</button>
+    </div>
+
+    <div class="form-group" style="margin-top:10px;">
+      <label>Cloudflare Worker Endpoint URL</label>
+      <div style="display:flex; gap:8px;">
+        <input type="url" id="csWorkerUrl" placeholder="https://project-import.your-subdomain.workers.dev" />
+        <button class="small primary" onclick="saveWorkerUrl()">Save URL</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Common Garage Stock (Auto-marks matching items "In Garage" on import — comma-separated)</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="csGarageStock" placeholder="Empty — add items like: deck screws, 3/4 pvc, spar urethane" />
+        <button class="small" onclick="saveGarageStock()">Save Stock</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="small" onclick="loadAllJson()">Load All Projects JSON</button>
+      <button class="small" onclick="loadSelectedProjectJson()">Load Active/1st Project</button>
+      <button class="small primary" onclick="mergeJsonToProjects()">➕ Merge JSON (Safe)</button>
+      <button class="small success" onclick="applyJsonToProjects()">Replace All JSON</button>
+      <button class="small" onclick="copyCodespace()">📋 Copy</button>
+      <button class="small" onclick="downloadCodespaceJson()">⬇ Export .json</button>
+    </div>
+
+    <div class="form-group" style="margin-top:10px;">
+      <label>Code / JSON / Notes Editor</label>
+      <textarea class="code-area" id="csEditor" spellcheck="false"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Manual Entry / Inline Edit Modal -->
+<div class="modal" id="manualModal">
+  <div class="modal-box">
+    <h3 id="modalHeading">Add Project Build</h3>
+    <input type="hidden" id="mEditId" value="" />
+    <div class="form-group">
+      <label>Project Title *</label>
+      <input type="text" id="mTitle" placeholder="e.g., DIY Shou Sugi Ban Bench" />
+    </div>
+    <div class="form-group">
+      <label>Category *</label>
+      <select id="mCategory"></select>
+    </div>
+    <div class="form-group" style="display:flex; gap:8px;">
+      <div style="flex:1;">
+        <label>Est. Cost</label>
+        <input type="text" id="mCost" placeholder="$85" />
+      </div>
+      <div style="flex:1;">
+        <label>Est. Time</label>
+        <input type="text" id="mTime" placeholder="4 hrs" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>YouTube / Guide URL (Optional)</label>
+      <input type="url" id="mUrl" placeholder="https://youtube.com/watch?v=..." />
+    </div>
+    <div class="form-group">
+      <label>Tools Needed (One per line) *</label>
+      <textarea id="mTools" rows="3" placeholder="Miter saw&#10;Drill / driver&#10;PPE: Safety glasses"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Cut List / xLights & Water Feature Specs (Optional — one per line)</label>
+      <textarea id="mSpecs" rows="2" placeholder="4x 24-in. cedar legs&#10;300x WS2811 12V pixels @ 30% (18W)&#10;Target 1,200 GPH @ 6 ft TDH"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Materials (Format: Qty | Unit | Item — one per line) *</label>
+      <textarea id="mMaterials" rows="4" placeholder="4 | boards | 2x4x8 Cedar&#10;1 | box | 2-1/2 in. deck screws"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Build Directions (One step per line; optional [t=120] timestamp) *</label>
+      <textarea id="mSteps" rows="4" placeholder="[t=45] Cut cedar boards to 24 in. lengths&#10;[t=190] Torch grain and wire brush&#10;[t=310] Assemble frame and apply spar urethane"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Field Notes / Modifications (Optional)</label>
+      <textarea id="mNotes" rows="2" placeholder="e.g., Used 5/16 in. lags instead of 1/2 in."></textarea>
+    </div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button onclick="closeManualModal()">Cancel</button>
+      <button class="primary" onclick="saveManualProject()">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ask Gemini & Append Answer Modal -->
+<div class="modal" id="geminiModal">
+  <div class="modal-box">
+    <h3>✨ Ask Gemini & Save Answer to Project</h3>
+    <input type="hidden" id="gemTargetType" value="project" />
+    <input type="hidden" id="gemTargetId" value="" />
+    <div class="form-group">
+      <label>1. Your Quick Question (Auto-bundled with your project/task context)</label>
+      <textarea id="gemQuestion" rows="2" placeholder="e.g., What size lag bolts and spacing should I use if my ceiling joists run parallel to the monkey bars?"></textarea>
+    </div>
+    <div class="btn-row" style="margin-bottom:12px;">
+      <button class="primary" onclick="launchGeminiWithContext()">🚀 Copy Context & Open Gemini</button>
+    </div>
+    <div class="form-group">
+      <label>2. Paste Gemini's Answer Below to Save Directly Into App</label>
+      <textarea id="gemAnswerInput" rows="5" placeholder="Copy Gemini's reply and paste it here (or tap Paste from Clipboard)..."></textarea>
+    </div>
+    <div class="form-group" id="gemTargetSectionGroup">
+      <label>Save Answer Into:</label>
+      <select id="gemSaveMode">
+        <option value="notes">📝 Project Field Notes (Timestamped)</option>
+        <option value="specs">📐 Cut List & Technical Specs (One line per bullet)</option>
+        <option value="steps">✅ Build Steps (Append to Phase 1)</option>
+      </select>
+    </div>
+    <div class="btn-row" style="justify-content:space-between;">
+      <button class="small" onclick="pasteGeminiAnswer()">📋 Paste Answer</button>
+      <div style="display:flex; gap:8px;">
+        <button onclick="closeGeminiModal()">Cancel</button>
+        <button class="success" onclick="saveGeminiAnswer()">💾 Save to App</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fullscreen Photo Viewer Modal -->
+<div class="modal" id="photoViewerModal" onclick="this.style.display='none'">
+  <div class="modal-box" style="text-align:center; background:#020617;" onclick="event.stopPropagation()">
+    <img id="photoViewerImg" src="" alt="Project Photo" style="max-width:100%; max-height:72vh; border-radius:8px; margin-bottom:10px;" />
+    <div><button onclick="document.getElementById('photoViewerModal').style.display='none'">Close Photo</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const DEFAULT_WORKER_URL = "https://project-import.jekikeyes.workers.dev";
+  const CATEGORIES = [
+    "Bathroom & Remodel",
+    "Concrete & Foundations",
+    "Crafts & Quick Fixes",
+    "Halloween & Props",
+    "Handy & Shop Repairs",
+    "Landscape & Planters",
+    "Lawn & Ponds",
+    "xLights & Show"
+  ];
+
+  const SAMPLE_PROJECTS = [
+    {
+      id: "proj_vanity_bath_01",
+      title: "1st Floor Alcove Bathroom Vanity & Remodel",
+      category: "Bathroom & Remodel",
+      sourceUrl: "",
+      status: "In Progress",
+      estCost: "$735–$1,010+",
+      estTime: "2 Weekends",
+      scale: 1,
+      tools: [
+        "120/220/320 grit sandpaper & sanding block",
+        "4-in. mohair mini-roller & high-density foam roller",
+        "35mm concealed cup hinge boring jig & drill/driver",
+        "Braided wire / putty knives & wood shims (mirror removal)",
+        "Non-contact voltage tester, basin wrench & utility knife",
+        "PPE: Nitrile gloves, safety glasses & dust mask"
+      ],
+      specs: [
+        "Alcove oak face-frame kept in place (no box replacement)",
+        "7 unfinished maple Shaker fronts pre-bored for 35mm concealed soft-close hinges",
+        "Finish: TSP degrease -> oak grain filler -> INSL-X Stix primer -> 2 coats SW Emerald Urethane (Charcoal / SW Peppercorn)",
+        "Counter: Engineered quartz/white granite remnant cut to alcove width + undermount rectangular ceramic sink + 4-in. rear & 2 side splashes (American Marble & Granite, Camas)",
+        "Fixtures: Matte black single-handle faucet, 5–6 in. matte black bar pulls, 24x36 rounded aged-brass mirror & flanking black/brass sconces (14/2 NM-B)"
+      ],
+      notes: "Immediate next step: Measure 3 wall-to-wall alcove widths (back, front, 4 in. above deck), box depth, and exact face-frame opening/overlay dimensions for all 7 fronts.",
+      phases: [
+        {
+          name: "Phase 1: Measure, Source & Safe Demo",
+          materials: [
+            { qty: 7, unit: "pcs", item: "Unfinished paint-grade maple Shaker doors/drawer fronts (pre-bored 35mm)", owned: false },
+            { qty: 3, unit: "pairs", item: "35mm soft-close concealed European cup hinges", owned: false },
+            { qty: 1, unit: "slab", item: "Custom-cut quartz/granite remnant + undermount rectangular sink + 3 splashes", owned: false },
+            { qty: 1, unit: "roll", item: "Heavy-duty duct tape (for safety crosshatch on plate mirror)", owned: true }
+          ],
+          thumbs: [],
+          steps: [
+            "Pull 3 wall-to-wall alcove widths, box depth, sink centerline, and 7 front opening sizes; tag quartz remnant at American Marble & Granite (Camas) and order Shaker fronts.",
+            "Shut off bathroom circuit at main breaker (verify dead with NCV tester) and close under-sink angle stops; disconnect P-trap and supply lines.",
+            "Crosshatch plate mirror with heavy duct tape, saw through mastic pucks with braided wire/putty knives with a helper, pry off oak splashes, and lift off laminate top.",
+            "Seal any torn drywall paper with Zinsser GARDZ or oil-based primer before skim-coating smooth."
+          ]
+        },
+        {
+          name: "Phase 2: Oak Frame Prep, Enamel Coating & Rough-In",
+          materials: [
+            { qty: 1, unit: "qt", item: "TSP degreaser + wood grain filler (for open oak pores)", owned: false },
+            { qty: 1, unit: "qt", item: "INSL-X Stix waterborne bonding primer", owned: false },
+            { qty: 1, unit: "qt", item: "Sherwin-Williams Emerald Urethane Trim Enamel (Charcoal / Peppercorn)", owned: false },
+            { qty: 1, unit: "gal", item: "Wall paint (BM Revere Pewter or SW Agreeable Gray)", owned: false }
+          ],
+          thumbs: [],
+          steps: [
+            "Convert overhead center fixture box to dual flanking sconce boxes using 14/2 NM-B Romex per NEC code; patch drywall and paint walls.",
+            "Degrease oak face frame with TSP, fill open oak grain with grain filler, and sand smooth (120/220 grit).",
+            "Apply 1 coat INSL-X Stix bonding primer to frame and new Shaker fronts, scuff-sand 320 grit, and roll 2 coats urethane enamel with a 4-in. mohair roller."
+          ]
+        },
+        {
+          name: "Phase 3: Countertop, Plumbing & Hardware Finish",
+          materials: [
+            { qty: 1, unit: "pc", item: "Single-handle matte black modern bathroom faucet + pop-up drain", owned: false },
+            { qty: 1, unit: "pc", item: "24x36 rounded rectangular brushed aged-brass framed mirror", owned: false },
+            { qty: 2, unit: "pcs", item: "Matte black & brushed brass cylindrical wall sconces", owned: false },
+            { qty: 7, unit: "pcs", item: "Matte black solid bar pulls (5-in. or 6-in. center-to-center)", owned: false }
+          ],
+          thumbs: [],
+          steps: [
+            "Dry-fit quartz slab in alcove, mount undermount basin, bed top to cabinet box with 100% silicone, and set rear + left/right 4-in. splashes.",
+            "Install matte black faucet, reconnect supply lines and P-trap, and leak-test.",
+            "Mount 35mm concealed hinges, hang and adjust doors, fasten drawer fronts from inside boxes, drill pull holes with jig, and install sconces + framed mirror."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_playroom_rock_01",
+      title: "Main-Level Playroom Rock Wall & Black Pipe Monkey Bars",
+      category: "Bathroom & Remodel",
+      sourceUrl: "",
+      status: "In Progress",
+      estCost: "$420",
+      estTime: "1 Weekend",
+      scale: 1,
+      tools: [
+        "Deep-scan stud finder & painter's tape",
+        "Miter saw & drill/driver",
+        "Two 14-in.+ pipe wrenches",
+        "Hammer (for 3/8-16 T-nuts)",
+        "PPE: Eye protection, ear protection & work gloves"
+      ],
+      specs: [
+        "Full-wall horizontal 3/4-in. Baltic birch or 1x4/1x6 slats with 1/2-in. or 3/4-in. uniform reveals",
+        "Back-mounted 3/8-in.-16 zinc-plated 4-prong T-nuts + 3/8-16 socket head cap screws",
+        "1-1/4 in. Schedule 40 black malleable iron pipe monkey bar ladder (10–12 in. OC rung spacing) turning 90° down beside window",
+        "Ceiling stringers (if needed): Two 2x6 Douglas fir boards flat across 3–4 joists with 3/8-in. x 4-in. structural lag bolts",
+        "Fall zone: Minimum 4-in. thick high-density foam gymnastics crash mats"
+      ],
+      notes: "Next action: Scan ceiling above couch to verify joist direction and 16-in. or 24-in. on-center spacing before buying pipe lengths and 2x6 stringers.",
+      phases: [
+        {
+          name: "Phase 1: Framing Scan & Horizontal Slat Climbing Wall",
+          materials: [
+            { qty: 18, unit: "pcs", item: "3/4-in. Baltic birch or clear pine 1x6 slats (cut to full wall width)", owned: false },
+            { qty: 1, unit: "box", item: "3-in. GRK cabinet screws (2 per stud per slat)", owned: false },
+            { qty: 40, unit: "pcs", item: "3/8-in.-16 zinc-plated 4-prong T-nuts + textured climbing holds", owned: false }
+          ],
+          thumbs: [],
+          steps: [
+            "Scan and tape all back-wall stud centerlines, ceiling joists, and king/jack studs beside the window frame.",
+            "Pre-drill slat backs and hammer in 3/8-in.-16 4-prong T-nuts before fastening slats to the wall.",
+            "Mount slats from baseboard to ceiling using two 3-in. GRK cabinet screws per stud and a 1/2-in. or 3/4-in. spacer block between rows; bolt on holds."
+          ]
+        },
+        {
+          name: "Phase 2: Black Iron Pipe Monkey Bars & Rigging",
+          materials: [
+            { qty: 1, unit: "lot", item: "1-1/4 in. Schedule 40 black malleable iron pipe, tees, 90° elbows & 4-hole floor flanges", owned: false },
+            { qty: 2, unit: "pcs", item: "2x6 Douglas fir ceiling stringers + 3/8-in. x 4-in. lag bolts (if joists run parallel)", owned: false },
+            { qty: 24, unit: "pcs", item: "5/16-in. x 3-in. structural lag screws with washers (for flange mounts)", owned: false },
+            { qty: 2, unit: "pcs", item: "4-in. thick high-density foam gymnastics crash mats", owned: false }
+          ],
+          thumbs: [],
+          steps: [
+            "Degrease black pipe shipping oil with mineral spirits and seal with matte black Rust-Oleum or clear coat.",
+            "Install painted 2x6 Douglas fir ceiling stringers across 3–4 joists with 3/8-in. x 4-in. lag bolts if joists do not align with pipe drops.",
+            "Assemble horizontal ladder (10–12 in. rung spacing) on floor with pipe wrenches, then anchor ceiling risers and 90° window-side wall drop into framing with 5/16-in. x 3-in. lags.",
+            "Attach swings/rings/pod using 1,000+ lb rated screw-lock quick links and lay 4-in. crash mats across fall zone."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_sliding_door_01",
+      title: "Sliding Patio Door Tandem Roller Replacement (Insulate 800-3100)",
+      category: "Handy & Shop Repairs",
+      sourceUrl: "https://www.youtube.com/watch?v=Ohbpu5aTn8g",
+      status: "Planned",
+      estCost: "$45",
+      estTime: "2 hrs",
+      scale: 1,
+      tools: [
+        "#2 Phillips screwdriver",
+        "Needle-nose pliers & flat pry bar",
+        "2x4 blocks & moving blankets",
+        "Helper (2-person lift for double-pane tempered glass panel)"
+      ],
+      specs: [
+        "Door: Insulate Industries 800-3100 Series (SGD-R20/R25) vinyl patio door with raised stainless steel cap rail",
+        "Roller Spec: End-adjusting tandem 1-1/4 in. concave steel ball-bearing cartridges (Prime-Line D 1607 or SWISCO 81-018)",
+        "Track Lube: WD-40 Specialist Dry Lube with PTFE ONLY (never use grease or standard wet WD-40)",
+        "Target Reveal: 1/8-in. even reveal against lock jamb"
+      ],
+      notes: "Pull 1 old cartridge first to verify housing thickness, height, length, and tab profile before finalizing SWISCO 81-018 vs Prime-Line D 1607.",
+      phases: [
+        {
+          name: "Phase 1: Panel Removal, Roller Swap & Jamb Alignment",
+          materials: [
+            { qty: 2, unit: "pcs", item: "Prime-Line D 1607 (or SWISCO 81-018) 1-1/4 in. tandem steel ball-bearing roller assemblies", owned: false },
+            { qty: 1, unit: "can", item: "WD-40 Specialist Dry Lube with PTFE (10 oz)", owned: false }
+          ],
+          thumbs: [
+            { label: "Roller Swap Guide", timeSec: 0, img: "https://img.youtube.com/vi/Ohbpu5aTn8g/mqdefault.jpg" }
+          ],
+          steps: [
+            "Retract both lower roller adjustment screws counterclockwise (#2 Phillips) until wheels pull inside bottom rail; remove any upper head-track anti-lift blocks.",
+            "With a helper, lift sliding glass panel straight up into header channel, swing bottom out over sill, and rest safely on moving blankets/2x4s.",
+            "Remove top edge mounting screw on each corner, pull old seized cartridges with needle-nose pliers, and bench-match housing/tab dimensions.",
+            "Clean black debris/shavings off stainless steel cap rail down to bare metal, spray strictly with dry PTFE lube, seat new cartridges, and rehang panel.",
+            "Lever bottom rail up with flat pry bar to unload bearings before turning adjustment screws clockwise to set an even 1/8-in. reveal against the jamb."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_exterior_curb_01",
+      title: "Exterior Curb Appeal Update (Walnut Doors, Gray Siding & Glass Railing)",
+      category: "Bathroom & Remodel",
+      sourceUrl: "",
+      status: "Planned",
+      estCost: "$6,500+",
+      estTime: "2 Weeks",
+      scale: 1,
+      tools: [
+        "Contractor handoff / exterior carpentry & paint crew tools",
+        "Smart deadbolt installation kit",
+        "Non-contact voltage tester (for sconce swap)"
+      ],
+      specs: [
+        "CORE CONSTRAINT: Do NOT alter any rough openings, headers, or structural framing; keep single-door entry width and existing left porch window intact",
+        "Entry Door: Horizontal-grain dark walnut fiberglass/wood flush slab + matte black vertical pull (8–12 in. CC) + matte black smart deadbolt",
+        "Garage Door: Matching dark walnut flush-panel sectional door with vertical stack of 4 frosted-glass windows on right side",
+        "Siding & Trim: Light cool gray lap siding (SW Repose Gray or Passive) + crisp white trim/fascia/posts; remove all 2nd-story faux shutters; matte black gridless upper window frames",
+        "Porch: Brushed aluminum & clear tempered-glass railing + natural cedar T&G porch soffit + matte black vertical rectangular LED sconces"
+      ],
+      notes: "Keep left porch window untouched (do not add sidelights as shown in early AI concept render).",
+      phases: [
+        {
+          name: "Phase 1: Prep, Shutters, Cedar Soffit & Exterior Paint",
+          materials: [
+            { qty: 1, unit: "lot", item: "Natural cedar tongue-and-groove porch soffit paneling", owned: false },
+            { qty: 1, unit: "lot", item: "Sherwin-Williams Repose Gray (or Passive) exterior lap siding paint + crisp white trim paint", owned: false },
+            { qty: 1, unit: "lot", item: "Exterior matte black vinyl/aluminum window frame cladding (gridless)", owned: false }
+          ],
+          thumbs: [],
+          steps: [
+            "Remove all second-story faux shutters and existing wood porch railing without altering structural porch posts.",
+            "Install natural cedar tongue-and-groove soffit paneling under the covered front porch roof.",
+            "Repaint horizontal lap siding in SW Repose Gray/Passive with crisp white trim, fascia, and porch posts; finish upper window frames in matte black without grids."
+          ]
+        },
+        {
+          name: "Phase 2: Walnut Doors, Glass Railing & LED Sconces",
+          materials: [
+            { qty: 1, unit: "pc", item: "Horizontal-grain dark walnut flush single entry door + 8–12 in. matte black pull + smart deadbolt", owned: false },
+            { qty: 1, unit: "pc", item: "Dark walnut flush sectional garage door w/ 4 right-side vertical frosted windows", owned: false },
+            { qty: 1, unit: "set", item: "Low-profile brushed aluminum & clear tempered-glass porch railing system", owned: false },
+            { qty: 4, unit: "pcs", item: "Modern matte black vertical rectangular LED exterior wall sconces", owned: false }
+          ],
+          thumbs: [],
+          steps: [
+            "Install dark walnut single entry door in existing rough opening (leaving left porch window untouched) and mount matte black pull + smart deadbolt.",
+            "Install matching dark walnut flush sectional garage door with 4 vertical frosted windows along the right side.",
+            "Anchor brushed aluminum and clear tempered-glass porch railing system and swap all coach lights for matte black vertical LED sconces."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_garage_stain_01",
+      title: "Garage Floor Concrete Staining (330 sq. ft. In-Place)",
+      category: "Concrete & Foundations",
+      sourceUrl: "",
+      status: "Planned",
+      estCost: "$140–$170",
+      estTime: "3–4 Days (4–6h labor)",
+      scale: 1,
+      tools: [
+        "Plastic garden pump sprayer (or 3/8-in. nap roller w/ extension pole)",
+        "Stiff-bristle deck scrub brush/broom & floor squeegee",
+        "2–3 in. nylon trim brush",
+        "PPE: Chemical-resistant gloves, eye protection & rubber boots"
+      ],
+      specs: [
+        "Net Open Floor Area: ~300–330 sq. ft. (20x20 slab minus stationary wall cabinets & workbench)",
+        "Coating: BEHR Premium Semi-Transparent Decorative Concrete Stain (water-based siliconized, non-peeling, high wet traction)",
+        "Cure Timeline: 24h light foot traffic | 48h heavy shop items | 72h minimum before vehicle parking (prevents hot-tire pickup)"
+      ],
+      notes: "Saved in Google Keep under 'Garage Floor Concrete Staining Guide'. Next step: Run Water Drop porosity test and measure exact exposed sq. ft.",
+      phases: [
+        {
+          name: "Phase 1: Degrease, Etch & 24h Dry (Day 1)",
+          materials: [
+            { qty: 1, unit: "gal", item: "Heavy-Duty Concrete Degreaser", owned: false },
+            { qty: 1, unit: "gal", item: "BEHR Concrete Cleaner & Etcher", owned: false }
+          ],
+          thumbs: [],
+          steps: [
+            "Sweep bare slab clean, scrub oil/tire spots with full-strength degreaser (15–20 min dwell), rinse thoroughly, and squeegee out garage door.",
+            "Apply BEHR Concrete Cleaner & Etcher in 10x10 ft damp sections, scrub lightly during 2–5 min fizzing, and flush twice with fresh water.",
+            "Dry minimum 24 hours and verify the Water Drop Test (droplets must soak into concrete within seconds; re-etch if water beads)."
+          ]
+        },
+        {
+          name: "Phase 2: Mask, 2-Coat Stain & 72h Cure (Days 2–4)",
+          materials: [
+            { qty: 2, unit: "gal", item: "BEHR Premium Semi-Transparent Decorative Concrete Stain", owned: false },
+            { qty: 2, unit: "rolls", item: "Blue painter's tape (for cabinet kickplates & workbench legs)", owned: true }
+          ],
+          thumbs: [],
+          steps: [
+            "Mask stationary cabinet toe kicks, workbench legs, and perimeter walls with blue painter's tape; cut in 2–3 in. with nylon brush.",
+            "Apply Coat 1 via pump sprayer (circular overlapping passes) or 3/8-in. roller maintaining a wet edge; let dry 2–4 hours.",
+            "Apply thin Coat 2 perpendicular to Coat 1, pull painter's tape while slightly damp, and enforce 24h foot / 48h shop / 72h vehicle cure schedule."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_porch_roses_01",
+      title: "South-Facing Porch Bed: 5x Red Drift® Roses",
+      category: "Landscape & Planters",
+      sourceUrl: "",
+      status: "Planned",
+      estCost: "$175",
+      estTime: "3 hrs",
+      scale: 1,
+      tools: [
+        "Spade / planting shovel",
+        "Tape measure & marking flags",
+        "Bypass hand pruners & garden hose"
+      ],
+      specs: [
+        "Bed Dimensions: 11.5 ft long (right porch post to left anchor boulder) x 4 ft deep",
+        "Microclimate: Intense south-facing full sun + reflected siding/concrete heat; must stay below 3-ft porch railing",
+        "Cultivar: 5x Red Drift® Roses (Rosa 'Meigalpio', 3-gal pots) — mature size 1.5–2 ft H x 2.5–3 ft W, ~6-month bloom window",
+        "Layout: 2 ft on center across 11.5-ft run (~1.75 ft end clearance) & set back 2–2.5 ft from porch railing"
+      ],
+      notes: "Selected over 'Bobo' panicle hydrangeas to prevent mid-summer petal scorch and high water demand in hot south-facing exposure.",
+      phases: [
+        {
+          name: "Phase 1: Soil Prep, Spacing & Mulching",
+          materials: [
+            { qty: 5, unit: "pots", item: "3-gallon Red Drift® Roses (Rosa 'Meigalpio')", owned: false },
+            { qty: 4, unit: "bags", item: "Compost / well-drained soil amendment", owned: false },
+            { qty: 5, unit: "bags", item: "Fine dark bark mulch (2–3 in. layer)", owned: false }
+          ],
+          thumbs: [],
+          steps: [
+            "Amend heavy clay soil if present to guarantee crisp drainage across the 11.5 x 4 ft foundation bed.",
+            "Mark 5 planting centers spaced 2 ft apart (~1.75 ft from right post and left boulder) and 2–2.5 ft out from the porch railing.",
+            "Plant root balls flush with grade, water deeply, and spread 2–3 in. bark mulch keeping mulch pulled back 2–3 in. from rose crowns.",
+            "Water deeply through first summer to establish; cut back hard to ~6 in. high once annually in early spring."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_garage_cabs_01",
+      title: "Paint Garage Laminate Utility Cabinets (5 Doors In-Place)",
+      category: "Handy & Shop Repairs",
+      sourceUrl: "",
+      status: "Planned",
+      estCost: "$75",
+      estTime: "3 hrs",
+      scale: 1,
+      tools: [
+        "4-in. high-density foam or 1/4-in. nap microfiber roller",
+        "Angled trim brush",
+        "Clean shop rags & dry microfiber towels"
+      ],
+      specs: [
+        "Target: 5 flat-panel fake oak-grain laminate doors over particle board with exposed barrel hinges & recessed plastic handles",
+        "No-Sand Chemical Prep: Krud Kutter Gloss-Off deglosser + Zinsser Bulls Eye 1-2-3 or B-I-N shellac bonding primer"
+      ],
+      notes: "Do not skip bonding primer—standard latex paint will peel off factory fake wood-grain laminate.",
+      phases: [
+        {
+          name: "Phase 1: Mask, Degloss, Prime & Enamel Topcoat",
+          materials: [
+            { qty: 1, unit: "bottle", item: "Krud Kutter Gloss-Off Prepaint Surface Prep (32 oz)", owned: false },
+            { qty: 1, unit: "qt", item: "Zinsser Bulls Eye 1-2-3 or Zinsser B-I-N bonding primer", owned: false },
+            { qty: 1, unit: "qt", item: "Semi-gloss acrylic latex or urethane trim enamel (SW Emerald Urethane)", owned: false },
+            { qty: 1, unit: "roll", item: "Blue painter's tape", owned: true }
+          ],
+          thumbs: [],
+          steps: [
+            "Leave doors hung on boxes and mask exposed barrel hinges and recessed plastic handles with blue painter's tape.",
+            "Wipe all laminate faces and edges with Krud Kutter Gloss-Off on a shop rag, immediately buff dry with clean microfiber towel, and let dry 10 min.",
+            "Roll/brush 1 full bonding primer coat (Zinsser 1-2-3 or B-I-N) and allow ~45 min to dry.",
+            "Apply 1–2 coats semi-gloss trim enamel with 4-in. foam/microfiber roller and pull painter's tape while final coat is slightly tacky."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_pergola_sails_01",
+      title: "Rear Pergola Rafter Removal & 5-Triangle Shade Sail Install",
+      category: "Landscape & Planters",
+      sourceUrl: "",
+      status: "Planned",
+      estCost: "$340",
+      estTime: "1 Weekend",
+      scale: 1,
+      tools: [
+        "Reciprocating saw / pry bar & impact driver",
+        "Extension ladder & stud finder",
+        "Tape measure & chalk/laser line",
+        "PPE: Safety glasses & work gloves"
+      ],
+      specs: [
+        "Keep Frame: 4 existing white square posts, front horizontal support beams & house wall ledger across both flanking wings",
+        "Remove: All cross-rafters and scroll-cut rafter tails on both flanking wings",
+        "Slope Geometry: House anchors mounted on 2nd-story siding ~2 ft below window sills -> sloped down to top of front horizontal pergola beams",
+        "Left Dining Wing: 2 tan/beige triangular shade sails overlapping in opposing directions (1 up/right, 1 down/left)",
+        "Right Lounge Wing: 3 tan/beige triangular shade sails in interlocking alternating high/low anchor layout"
+      ],
+      notes: "Re-hang existing warm Edison bistro string lights beneath the tensioned sails along the perimeter framework following the slope.",
+      phases: [
+        {
+          name: "Phase 1: Rafter Demo & Structural Anchor Layout",
+          materials: [
+            { qty: 5, unit: "pcs", item: "Tan/beige exterior-grade triangular tensioned shade sails", owned: false },
+            { qty: 5, unit: "kits", item: "Heavy-duty 316 stainless steel turnbuckles, pad eyes, D-rings & wire cable hardware", owned: false },
+            { qty: 1, unit: "box", item: "5/16-in. x 3-1/2 in. stainless structural lag screws + exterior silicone sealant", owned: false }
+          ],
+          thumbs: [],
+          steps: [
+            "Remove existing Edison string lights safely, then dismantle all cross-rafters and scroll-cut rafter tails on both flanking pergola wings while keeping the 4 white posts, front beams, and house ledger intact.",
+            "Mark house-side mounting elevation ~2 ft below second-story window sills and locate wall studs/rim framing; seal all lag penetrations with exterior silicone.",
+            "Install stainless pad eyes on house wall and atop front horizontal pergola beams for opposing 2-sail layout (left dining wing) and alternating 3-sail layout (right lounge wing).",
+            "Tension all 5 triangular sails with stainless turnbuckles/cables and re-hang warm Edison bistro string lights underneath."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_patio_blush_01",
+      title: "Stamped Concrete Patio Blush Removal & Full Reseal (May 15, 2027)",
+      category: "Concrete & Foundations",
+      sourceUrl: "",
+      status: "Planned",
+      estCost: "$125",
+      estTime: "1 Day (Dry 70°F+)",
+      scale: 1,
+      tools: [
+        "Stiff nylon-bristle hand/deck brush (NO wire bristles)",
+        "Solvent-resistant 3/8-in. to 1/2-in. roller nap, frame & metal tray",
+        "PPE: Chemical-resistant nitrile gloves & splash-proof safety glasses"
+      ],
+      specs: [
+        "Target Date: Saturday, May 15, 2027 (70°F+ dry weather window, 0% rain for 24–48h, bone-dry slab & joints)",
+        "Diagnosis: Acrylic sealer moisture blush ring from Bestway Steel Pro Max pool (vanishes when wet, returns dry)",
+        "SAFETY: Pure Xylene vapors are highly flammable & toxic — extinguish all pilot lights/patio heaters, outdoors only"
+      ],
+      notes: "Leave untouched over winter 2026–2027. Do NOT roll fresh sealer directly over untreated white blush or it will trap the ring permanently.",
+      phases: [
+        {
+          name: "Phase 1: Pure Xylene Re-Emulsification & Full Patio Reseal",
+          materials: [
+            { qty: 1, unit: "gal", item: "Pure Xylene (Xylol) solvent", owned: false },
+            { qty: 2, unit: "gal", item: "Solvent-based acrylic concrete sealer (matched to existing patio sheen)", owned: false }
+          ],
+          thumbs: [],
+          steps: [
+            "Verify 70°F+ slab temperature, 100% bone-dry joints, and extinguish all nearby pilot lights/heaters.",
+            "Test Spot: Pour ~1/4 cup pure Xylene on a 12-in. dry section of white ring, scrub gently with stiff nylon brush for 30–60 sec until gummy, and let flash off naturally 15–20 min (do NOT wipe with rags).",
+            "Repeat Xylene re-emulsification around the entire circular pool footprint until all white ghosting clears.",
+            "Roll a thin, even coat of solvent-based acrylic concrete sealer across the entire rear patio slab to unify gloss and cure fully before foot traffic."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_succulent_log_01",
+      title: "Indoor Mixed Succulent Log Planter Care & Moisture Tracking",
+      category: "Landscape & Planters",
+      sourceUrl: "",
+      status: "In Progress",
+      estCost: "$0",
+      estTime: "15 mins / mo",
+      scale: 1,
+      tools: [
+        "XLUX Long Probe Deep Use Soil Moisture Meter (1–3 Red/DRY, 4–7 Green/MOIST, 8–10 Blue/WET)",
+        "Clean dry cloth (to wipe probe immediately after testing)"
+      ],
+      specs: [
+        "Location: Indoors (Mill Plain / Vancouver, WA) @ steady ~68°F in deep wooden-log cachepot",
+        "Inventory: Firestick/Pencil Cactus (Euphorbia tirucalli), Paddle Plant (Kalanchoe luciae), Climbing Aloe, Echeveria/Sedum/Graptopetalum rosettes & Elephant Bush (Portulacaria afra)",
+        "Baseline (Dec 15, 2026): Meter reading ~7 (Green/MOIST) deep in root zone (last watered ~Dec 8) — DO NOT WATER",
+        "Watering Rule: Only water when XLUX reads 1 (Red/Bone Dry) at 3/4 depth in two spots after 60s settle (~every 3–4 weeks in fall/winter)"
+      ],
+      notes: "Next action: Dec 20–22, 2026 — Re-test soil moisture at 3/4 depth with XLUX meter; hold off on water until dial hits 1 (DRY).",
+      phases: [
+        {
+          name: "Phase 1: Probe-Driven Soak & Drain Cycle",
+          materials: [
+            { qty: 1, unit: "pc", item: "XLUX Long Probe Deep Use Soil Moisture Meter", owned: true }
+          ],
+          thumbs: [],
+          steps: [
+            "Insert XLUX probe to 3/4 planter depth in two spots (center and midway to rim), wait 60 seconds, and read dial; remove immediately and wipe probe clean/dry.",
+            "Hold all water while dial reads 2–10; only water when reading drops to 1 (Red / Bone Dry).",
+            "When reading hits 1, soak soil base evenly with room-temperature water until draining freely (avoiding rosette crowns) and lift inner liner to drain completely so zero water pools in the wooden log base."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_shed_01",
+      title: "Level DIY Shed Foundation (Skid & Gravel Base)",
+      category: "Concrete & Foundations",
+      sourceUrl: "https://www.youtube.com/watch?v=example1",
+      status: "Planned",
+      estCost: "$240",
+      estTime: "1 Weekend",
+      scale: 1,
+      tools: ["4-ft Level", "String line & stakes", "Plate compactor or hand tamper", "Circular saw", "Impact driver", "PPE: Work gloves & eye protection"],
+      specs: ["3x 4x4 skids @ 120 in.", "Pad footprint: 10 ft x 12 ft x 4 in. deep"],
+      notes: "",
+      phases: [
+        {
+          name: "Phase 1: Site Excavation & Gravel Pad",
+          materials: [
+            { qty: 1.5, unit: "yards", item: "3/4-in. crushed angular gravel (clean)", owned: false },
+            { qty: 1, unit: "roll", item: "Heavy-duty woven geotextile landscape fabric", owned: true }
+          ],
+          thumbs: [
+            { label: "Layout & Dig", timeSec: 42, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" },
+            { label: "Compact Base", timeSec: 185, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" }
+          ],
+          steps: [
+            "Square layout lines 12 in. wider than shed footprint on all sides using 3-4-5 triangle check.",
+            "Excavate 4 in. of sod/topsoil, lay woven geotextile fabric, and compact crushed gravel in 2-in. lifts."
+          ]
+        },
+        {
+          name: "Phase 2: Pressure-Treated Skid Framing",
+          materials: [
+            { qty: 3, unit: "pcs", item: "4x4x10 Ground-contact pressure-treated skids", owned: false },
+            { qty: 12, unit: "pcs", item: "1/2-in. x 6-in. galvanized lag screws", owned: false }
+          ],
+          thumbs: [
+            { label: "Level Skids", timeSec: 340, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" }
+          ],
+          steps: [
+            "Set outer 4x4 skids parallel on compacted gravel and shim with slate/gravel until dead level across diagonals.",
+            "Tie skids together with rim joists using galvanized structural lags."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_xlights_01",
+      title: "16-Strand 12V Megatree Expansion (Kulp32 A-B)",
+      category: "xLights & Show",
+      sourceUrl: "https://www.youtube.com/watch?v=example4",
+      status: "Planned",
+      estCost: "$310",
+      estTime: "1 Weekend",
+      scale: 1,
+      tools: ["Crimper & heat gun", "Multimeter", "xLights Visualizer (read-only .xsq/.xml check)", "PPE: Safety glasses"],
+      specs: [
+        "1,600x 12V WS2811 bullets (16 strands x 100 px)",
+        "Kulp32 A-B Ports 1–8 (200 px/port, 1 zig-zag)",
+        "30% Brightness Cap: ~28.8A total (~346W @ 12V)",
+        "5A inline blade fuses per port + 1 injection tee at px 101"
+      ],
+      notes: "",
+      phases: [
+        {
+          name: "Phase 1: Pixel Strands, Pigtails & Power Injection",
+          materials: [
+            { qty: 16, unit: "strings", item: "100-ct 12V WS2811 waterproof bullet pixels (xConnect)", owned: false },
+            { qty: 8, unit: "pcs", item: "xConnect 3-2-3 power injection T-splitters", owned: false },
+            { qty: 8, unit: "pcs", item: "5A ATC inline fuse holders + fuses", owned: true }
+          ],
+          thumbs: [
+            { label: "Zig-Zag Layout", timeSec: 110, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" },
+            { label: "30% Power Audit", timeSec: 390, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" }
+          ],
+          steps: [
+            "Mount 16 pixel strips to topper ring and bottom tension ring; verify bottom-up wiring direction.",
+            "Connect 200 pixels per Kulp32 A-B port with 1 fold in xLights Controller Visualizer and cap brightness at 30%."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_pond_01",
+      title: "Pondless Waterfall Basin & 12V LED Spillway",
+      category: "Lawn & Ponds",
+      sourceUrl: "https://www.youtube.com/watch?v=example5",
+      status: "Planned",
+      estCost: "$480",
+      estTime: "1 Weekend",
+      scale: 1,
+      tools: ["Shovel & wheelbarrows", "4-ft Level", "PVC cutter & primer/cement", "GFCI outlet tester"],
+      specs: [
+        "Target Flow: 2,400 GPH (24-in. weir @ 100 GPH/in.)",
+        "Total Dynamic Head (TDH): 5 ft rise + 2 ft pipe friction = 7 ft TDH",
+        "Pump Sizing: ~3,000 GPH mag-drive/asynchronous pump",
+        "LED Accent Lighting: 3x 6W 12V submersible lights (30W min transformer)"
+      ],
+      notes: "",
+      phases: [
+        {
+          name: "Phase 1: Reservoir Basin, Liner & Plumbing",
+          materials: [
+            { qty: 1, unit: "roll", item: "10x15 ft 45-mil EPDM pond liner + underlayment", owned: false },
+            { qty: 20, unit: "ft", item: "2-in. flexible PVC kink-free hose", owned: false },
+            { qty: 1, unit: "pc", item: "3,000 GPH submersible waterfall pump + check valve", owned: false }
+          ],
+          thumbs: [
+            { label: "Basin Matrix", timeSec: 75, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" },
+            { label: "Weir & LEDs", timeSec: 460, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" }
+          ],
+          steps: [
+            "Excavate reservoir basin to hold at least 2.5x water-in-transit volume; lay underlayment and 45-mil EPDM liner.",
+            "Set pump vault, plumb 2-in. flex PVC to spillway weir, and wire 12V LED accent lights to a 60W low-voltage transformer."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_bench_02",
+      title: "Shou Sugi Ban Cedar Patio Bench",
+      category: "Landscape & Planters",
+      sourceUrl: "https://www.youtube.com/watch?v=example2",
+      status: "Planned",
+      estCost: "$95",
+      estTime: "4 hrs",
+      scale: 1,
+      tools: ["Propane weed torch", "Miter saw", "Drill / driver", "Stiff nylon/wire brush", "PPE: Leather gloves, respirator, extinguisher"],
+      specs: ["5x Top slats @ 60 in.", "10x Waterfall leg pieces @ 18 in."],
+      notes: "",
+      phases: [
+        {
+          name: "Phase 1: Cut, Char & Seal",
+          materials: [
+            { qty: 5, unit: "boards", item: "2x4x8 Western Red Cedar", owned: false },
+            { qty: 1, unit: "box", item: "2-1/2 in. exterior coated deck screws", owned: true },
+            { qty: 1, unit: "quart", item: "Clear exterior spar urethane", owned: false }
+          ],
+          thumbs: [
+            { label: "Torch Char", timeSec: 95, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" },
+            { label: "Final Coat", timeSec: 410, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" }
+          ],
+          steps: [
+            "Cut bench slats and waterfall legs to length; dry-fit joints.",
+            "Char all faces evenly with propane torch until alligator skin forms, brush loose soot, rinse, and dry.",
+            "Assemble with pocket/hidden exterior screws and coat with two layers of spar urethane."
+          ]
+        }
+      ]
+    },
+    {
+      id: "proj_hall_03",
+      title: "Wiper Motor Fence-Banging Zombie Prop",
+      category: "Halloween & Props",
+      sourceUrl: "https://www.youtube.com/watch?v=example3",
+      status: "Planned",
+      estCost: "$65",
+      estTime: "5 hrs",
+      scale: 1,
+      tools: ["Angle grinder / cutoff wheel", "Soldering iron & heat shrink", "Drill & step bit", "Multimeter"],
+      specs: ["Power: 12V DC 5A (60W max)", "PVC cuts: 2x 36-in., 2x 18-in. shoulders"],
+      notes: "",
+      phases: [
+        {
+          name: "Phase 1: 12V Linkage & Mount",
+          materials: [
+            { qty: 1, unit: "pc", item: "12V automotive windshield wiper motor", owned: true },
+            { qty: 1, unit: "pc", item: "12V 5A DC power supply + PWM speed controller", owned: false },
+            { qty: 2, unit: "pcs", item: "3/4-in. PVC schedule 40 pipe (5 ft) + tees", owned: false }
+          ],
+          thumbs: [
+            { label: "Crank Arm", timeSec: 130, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" },
+            { label: "Fence Rig", timeSec: 520, img: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" }
+          ],
+          steps: [
+            "Bolt 3-in. steel crank arm to wiper motor shaft and attach push-rod linkage to PVC torso frame.",
+            "Wire 12V power supply through PWM controller to dial in erratic rattling speed and mount behind fence."
+          ]
+        }
+      ]
+    }
+  ];
+
+  let projects = JSON.parse(localStorage.getItem("jeff_project_box_v1") || "null") || SAMPLE_PROJECTS;
+  // Auto-merge any newly bundled handoff projects into existing localStorage without overwriting user edits
+  (function syncHandoffProjects() {
+    const existingIds = new Set(projects.map(p => p.id));
+    let added = 0;
+    SAMPLE_PROJECTS.forEach(sp => {
+      if (!existingIds.has(sp.id)) {
+        projects.unshift(sp);
+        added++;
+      }
+    });
+    if (added > 0) localStorage.setItem("jeff_project_box_v1", JSON.stringify(projects));
+  })();
+  let workerUrl = localStorage.getItem("jeff_project_box_worker_url") || DEFAULT_WORKER_URL;
+  let garageStock = JSON.parse(localStorage.getItem("jeff_project_box_garage_stock") || "[]");
+  let lastBackupTs = Number(localStorage.getItem("jeff_project_box_last_backup") || "0");
+  let activeCategory = "ALL";
+  let expandedId = null;
+  let expandedTodoId = null;
+  let showDoneTodos = false;
+
+  const DEFAULT_TODOS = [
+    { id: "td_01", text: "Transfer home title to trust", category: "Handy & Shop Repairs", priority: "high", done: false, remindAt: "" },
+    { id: "td_02", text: "Sliding door wheels", category: "Handy & Shop Repairs", priority: "high", done: false, remindAt: "" },
+    { id: "td_03", text: "BreAna's sink fix leak", category: "Bathroom & Remodel", priority: "high", done: false, remindAt: "" },
+    { id: "td_04", text: "Add deadlock", category: "Handy & Shop Repairs", priority: "high", done: false, remindAt: "" },
+    { id: "td_05", text: "Find leak in waterfall", category: "Lawn & Ponds", priority: "high", done: false, remindAt: "" },
+    { id: "td_06", text: "Fix pond receptacle and relocate. Add more locations.", category: "Lawn & Ponds", priority: "high", done: false, remindAt: "" },
+    { id: "td_07", text: "Hire to inspect under house", category: "Handy & Shop Repairs", priority: "normal", done: false, remindAt: "" },
+    { id: "td_08", text: "New wood front door", category: "Bathroom & Remodel", priority: "normal", done: false, remindAt: "" },
+    { id: "td_09", text: "Rock wall", category: "Bathroom & Remodel", priority: "normal", done: false, remindAt: "" },
+    { id: "td_10", text: "New Fire place insert and remote control.", category: "Bathroom & Remodel", priority: "normal", done: false, remindAt: "" },
+    { id: "td_11", text: "Replace window", category: "Bathroom & Remodel", priority: "normal", done: false, remindAt: "" },
+    { id: "td_12", text: "Remodel bathrooms", category: "Bathroom & Remodel", priority: "normal", done: false, remindAt: "" },
+    { id: "td_13", text: "Remodel computer room (bonus Room)", category: "Bathroom & Remodel", priority: "normal", done: false, remindAt: "" },
+    { id: "td_14", text: "Buy multiple plugs to put in above garbage can", category: "Handy & Shop Repairs", priority: "normal", done: false, remindAt: "" },
+    { id: "td_15", text: "Buy light for over freezer", category: "Handy & Shop Repairs", priority: "normal", done: false, remindAt: "" },
+    { id: "td_16", text: "Paint garage", category: "Handy & Shop Repairs", priority: "normal", done: false, remindAt: "" },
+    { id: "td_17", text: "Remove fountain in entry", category: "Bathroom & Remodel", priority: "normal", done: false, remindAt: "" },
+    { id: "td_18", text: "Figure garage floor options", category: "Concrete & Foundations", priority: "normal", done: false, remindAt: "" },
+    { id: "td_19", text: "Measure back patio for triangle sails", category: "Landscape & Planters", priority: "normal", done: false, remindAt: "" },
+    { id: "td_20", text: "Patio ideas with wind sails", category: "Landscape & Planters", priority: "normal", done: false, remindAt: "" },
+    { id: "td_21", text: "Fence privacy ideas", category: "Landscape & Planters", priority: "normal", done: false, remindAt: "" },
+    { id: "td_22", text: "Set up pond camera", category: "Lawn & Ponds", priority: "normal", done: false, remindAt: "" },
+    { id: "td_23", text: "Clean upper basin of waterfall", category: "Lawn & Ponds", priority: "normal", done: false, remindAt: "" },
+    { id: "td_24", text: "Add lights to props in garage", category: "Halloween & Props", priority: "normal", done: false, remindAt: "" },
+    { id: "td_25", text: "Update Kulp controller", category: "xLights & Show", priority: "normal", done: false, remindAt: "" },
+    { id: "td_26", text: "Plan light show mid July 2026", category: "xLights & Show", priority: "normal", done: false, remindAt: "" },
+    { id: "td_27", text: "Figure out volume of all songs in xlights", category: "xLights & Show", priority: "normal", done: false, remindAt: "" },
+    { id: "td_28", text: "Move TV in bedroom", category: "Handy & Shop Repairs", priority: "normal", done: false, remindAt: "" },
+    { id: "td_29", text: "Patch outlets in family room", category: "Handy & Shop Repairs", priority: "normal", done: false, remindAt: "" },
+    { id: "td_30", text: "Change out receptacles and switches", category: "Handy & Shop Repairs", priority: "normal", done: false, remindAt: "" },
+    { id: "td_31", text: "Pressure wash driveway and back patio", category: "Concrete & Foundations", priority: "normal", done: false, remindAt: "" },
+    { id: "td_32", text: "Fix shed rotten wood and add receptacle", category: "Handy & Shop Repairs", priority: "normal", done: false, remindAt: "" },
+    { id: "td_33", text: "Fix yard lights", category: "Lawn & Ponds", priority: "normal", done: false, remindAt: "" },
+    { id: "td_34", text: "Seal Driveway", category: "Concrete & Foundations", priority: "normal", done: false, remindAt: "" },
+    { id: "td_35", text: "Fix knot holes in fence", category: "Landscape & Planters", priority: "normal", done: false, remindAt: "" },
+    { id: "td_36", text: "Fix fire pit so flame comes through fire glass", category: "Landscape & Planters", priority: "normal", done: false, remindAt: "" },
+    { id: "td_37", text: "Stain fence", category: "Landscape & Planters", priority: "normal", done: false, remindAt: "" },
+    { id: "td_38", text: "Check insurance rates", category: "Crafts & Quick Fixes", priority: "normal", done: false, remindAt: "" },
+    { id: "td_39", text: "Shop for entryway light fixture", category: "Bathroom & Remodel", priority: "low", done: false, remindAt: "" },
+    { id: "td_40", text: "Find chair for bonus room", category: "Crafts & Quick Fixes", priority: "low", done: false, remindAt: "" },
+    { id: "td_41", text: "List all stuff in garage on eBay", category: "Crafts & Quick Fixes", priority: "low", done: false, remindAt: "" },
+    { id: "td_42", text: "Family Pictures for garage", category: "Crafts & Quick Fixes", priority: "low", done: false, remindAt: "" },
+    { id: "td_43", text: "Pimp kayak", category: "Crafts & Quick Fixes", priority: "low", done: false, remindAt: "" },
+    { id: "td_44", text: "Paint arbor", category: "Landscape & Planters", priority: "low", done: false, remindAt: "" },
+    { id: "td_45", text: "Bike tune up", category: "Handy & Shop Repairs", priority: "low", done: false, remindAt: "" }
+  ];
+
+  let todos = JSON.parse(localStorage.getItem("jeff_project_box_todos_v1") || "null") || DEFAULT_TODOS;
+
+  function saveTodos() {
+    localStorage.setItem("jeff_project_box_todos_v1", JSON.stringify(todos));
+    updateTodoBadge();
+  }
+
+  function updateTodoBadge() {
+    const openCount = todos.filter(t => !t.done).length;
+    const el = document.getElementById("todoTabCount");
+    if (el) el.textContent = openCount;
+  }
+
+  function saveState() {
+    localStorage.setItem("jeff_project_box_v1", JSON.stringify(projects));
+    document.getElementById("totalBadge").textContent = `${projects.length} Project${projects.length === 1 ? '' : 's'}`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+  }
+
+  function copyTextSafe(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(successMsg);
+  }
+
+  function applyGarageStockMatch(project) {
+    const stockLower = garageStock.map(s => s.trim().toLowerCase()).filter(Boolean);
+    if (!stockLower.length || !Array.isArray(project.phases)) return project;
+    project.phases.forEach(ph => {
+      (ph.materials || []).forEach(m => {
+        const itemLow = (m.item || "").toLowerCase();
+        if (stockLower.some(kw => itemLow.includes(kw))) {
+          m.owned = true;
+        }
+      });
+    });
+    return project;
+  }
+
+  function switchTopTab(tab) {
+    document.getElementById("projectsView").style.display = tab === "projects" ? "block" : "none";
+    document.getElementById("todosView").style.display = tab === "todos" ? "block" : "none";
+    document.getElementById("codespaceView").style.display = tab === "codespace" ? "block" : "none";
+    document.getElementById("tabProjects").classList.toggle("active", tab === "projects");
+    document.getElementById("tabTodos").classList.toggle("active", tab === "todos");
+    document.getElementById("tabCodespace").classList.toggle("active", tab === "codespace");
+    if (tab === "todos") {
+      initTodoSelects();
+      updateNotifBtnLabel();
+      renderTodos();
+    }
+    if (tab === "codespace") {
+      document.getElementById("csWorkerUrl").value = workerUrl;
+      document.getElementById("csGarageStock").value = garageStock.join(", ");
+      const daysSinceBackup = lastBackupTs ? (Date.now() - lastBackupTs) / (1000 * 60 * 60 * 24) : 99;
+      document.getElementById("backupWarning").style.display = daysSinceBackup > 14 ? "flex" : "none";
+      if (!document.getElementById("csEditor").value.trim()) loadAllJson();
+    }
+  }
+
+  function saveWorkerUrl() {
+    const val = document.getElementById("csWorkerUrl").value.trim();
+    if (!val) return;
+    workerUrl = val.replace(/\/+$/, "");
+    localStorage.setItem("jeff_project_box_worker_url", workerUrl);
+    showToast("Worker URL saved!");
+  }
+
+  function saveGarageStock() {
+    const raw = document.getElementById("csGarageStock").value;
+    garageStock = raw.split(",").map(s => s.trim()).filter(Boolean);
+    localStorage.setItem("jeff_project_box_garage_stock", JSON.stringify(garageStock));
+    showToast(`Saved ${garageStock.length} garage stock items!`);
+  }
+
+  function loadAllJson() {
+    document.getElementById("csEditor").value = JSON.stringify(projects, null, 2);
+    document.getElementById("csStatus").textContent = `Loaded ${projects.length} projects`;
+  }
+
+  function loadSelectedProjectJson() {
+    const target = projects.find(p => p.id === expandedId) || projects.find(p => p.status === "In Progress") || projects[0];
+    if (!target) {
+      document.getElementById("csEditor").value = "[]";
+      return;
+    }
+    document.getElementById("csEditor").value = JSON.stringify(target, null, 2);
+    document.getElementById("csStatus").textContent = `Loaded: ${target.title}`;
+  }
+
+  function mergeJsonToProjects() {
+    try {
+      const parsed = JSON.parse(document.getElementById("csEditor").value);
+      const incoming = Array.isArray(parsed) ? parsed : [parsed];
+      const existingIds = new Set(projects.map(p => p.id));
+      let added = 0;
+      let skipped = 0;
+      incoming.forEach(item => {
+        if (!item || !item.title || !Array.isArray(item.phases)) return;
+        const id = item.id || `proj_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        if (existingIds.has(id)) {
+          skipped++;
+        } else {
+          projects.unshift(applyGarageStockMatch({ ...item, id }));
+          existingIds.add(id);
+          added++;
+        }
+      });
+      saveState();
+      renderCategories();
+      renderProjects();
+      document.getElementById("csStatus").textContent = `Merged +${added} (${skipped} skipped)`;
+      showToast(`Merged ${added} new project(s), skipped ${skipped} duplicate(s).`);
+    } catch (e) {
+      document.getElementById("csStatus").textContent = "Invalid JSON";
+      showToast(`JSON Error: ${e.message}`);
+    }
+  }
+
+  function applyJsonToProjects() {
+    try {
+      const parsed = JSON.parse(document.getElementById("csEditor").value);
+      if (Array.isArray(parsed)) {
+        projects = parsed;
+      } else if (parsed && typeof parsed === "object" && parsed.title) {
+        const idx = projects.findIndex(p => p.id === parsed.id);
+        if (idx >= 0) projects[idx] = parsed;
+        else projects.unshift(parsed);
+      } else {
+        throw new Error("Expected project object or array.");
+      }
+      saveState();
+      renderCategories();
+      renderProjects();
+      document.getElementById("csStatus").textContent = "Applied to app!";
+      showToast("Codespace JSON applied to app!");
+    } catch (e) {
+      document.getElementById("csStatus").textContent = "Invalid JSON";
+      showToast(`JSON Error: ${e.message}`);
+    }
+  }
+
+  function copyCodespace() {
+    const txt = document.getElementById("csEditor").value;
+    if (!txt.trim()) return;
+    copyTextSafe(txt, "Copied Codespace contents!");
+  }
+
+  function downloadCodespaceJson() {
+    const txt = document.getElementById("csEditor").value || JSON.stringify(projects, null, 2);
+    const blob = new Blob([txt], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `my-project-box-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    lastBackupTs = Date.now();
+    localStorage.setItem("jeff_project_box_last_backup", String(lastBackupTs));
+    document.getElementById("backupWarning").style.display = "none";
+    showToast("Exported JSON backup!");
+  }
+
+  function toggleSection(panelId, btnId) {
+    const p = document.getElementById(panelId);
+    const btn = document.getElementById(btnId);
+    if (!p || !btn) return;
+    const open = p.style.display === "none";
+    p.style.display = open ? "block" : "none";
+    btn.textContent = open ? "Hide ▴" : "Show ▾";
+  }
+
+  function toggleBrowse() {
+    toggleSection("browsePanel", "toggleBrowseBtn");
+  }
+
+  function clearFilters() {
+    activeCategory = "ALL";
+    document.getElementById("searchInput").value = "";
+    renderCategories();
+    renderProjects();
+  }
+
+  function renderCategories() {
+    const grid = document.getElementById("categoryGrid");
+    const allPill = `<div class="cat-pill ${activeCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL')"><span>All Categories</span><span class="cat-count">${projects.length}</span></div>`;
+    const pills = CATEGORIES.map(cat => {
+      const count = projects.filter(p => p.category === cat).length;
+      return `<div class="cat-pill ${activeCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"><span>${cat}</span><span class="cat-count">${count}</span></div>`;
+    }).join("");
+    grid.innerHTML = allPill + pills;
+  }
+
+  function selectCategory(cat) {
+    activeCategory = cat;
+    renderCategories();
+    renderProjects();
+  }
+
+  function renderProjects() {
+    saveState();
+    const q = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
+    const filtered = projects.filter(p => {
+      const matchCat = activeCategory === "ALL" || p.category === activeCategory;
+      const hay = [
+        p.title, p.category, p.notes || "",
+        ...(p.tools || []),
+        ...(p.specs || []),
+        ...(p.phases || []).flatMap(ph => [ph.name, ...ph.steps, ...ph.materials.map(m => m.item)])
+      ].join(" ").toLowerCase();
+      return matchCat && (!q || hay.includes(q));
+    });
+
+    const pinned = filtered.filter(p => p.status === "In Progress");
+    const rest = filtered.filter(p => p.status !== "In Progress");
+
+    const pinnedSec = document.getElementById("pinnedSection");
+    if (pinned.length > 0) {
+      pinnedSec.style.display = "block";
+      document.getElementById("pinnedList").innerHTML = pinned.map(renderCard).join("");
+    } else {
+      pinnedSec.style.display = "none";
+    }
+
+    document.getElementById("projectList").innerHTML = rest.length
+      ? rest.map(renderCard).join("")
+      : (pinned.length ? "" : `<div class="section-box" style="text-align:center; color:var(--muted);">No matching projects found.</div>`);
+  }
+
+  function renderCard(p) {
+    const isOpen = expandedId === p.id;
+    const scale = p.scale || 1;
+    const statusClass = p.status.replace(/\s+/g, "");
+
+    let bodyHTML = "";
+    if (isOpen) {
+      const checkedTools = p.checkedTools || {};
+      const toolsHTML = (p.tools || []).map((t, idx) => `
+        <div class="check-item">
+          <label style="${checkedTools[idx] ? 'text-decoration:line-through; color:var(--muted);' : ''}">
+            <input type="checkbox" ${checkedTools[idx] ? 'checked' : ''} onchange="toggleTool('${p.id}', ${idx})" />
+            <span>${t}</span>
+          </label>
+        </div>
+      `).join("") || "<p style='color:var(--muted);font-size:0.85rem;'>No tools listed.</p>";
+
+      const specsHTML = (p.specs && p.specs.length) ? `
+        <details open>
+          <summary>📐 Cut List & Technical Specs (${p.specs.length}) <span>▾</span></summary>
+          <div class="details-content">
+            ${p.specs.map(s => `<span class="spec-pill">${s}</span>`).join("")}
+          </div>
+        </details>
+      ` : "";
+
+      const isYardOrConcrete = p.category === "Concrete & Foundations" || p.category === "Landscape & Planters";
+      const yardCalcHTML = isYardOrConcrete ? `
+        <details>
+          <summary>🧮 Cubic Yard & Bag Estimator <span>▾</span></summary>
+          <div class="details-content">
+            <div class="calc-grid">
+              <input type="number" id="calcL_${p.id}" placeholder="Length (ft)" step="0.5" oninput="runYardCalc('${p.id}')" />
+              <input type="number" id="calcW_${p.id}" placeholder="Width (ft)" step="0.5" oninput="runYardCalc('${p.id}')" />
+              <input type="number" id="calcD_${p.id}" placeholder="Depth (in)" step="0.5" oninput="runYardCalc('${p.id}')" />
+            </div>
+            <div class="calc-result" id="calcRes_${p.id}">Enter L × W (ft) and Depth (in) for cu. yds & 80lb/60lb bag counts.</div>
+          </div>
+        </details>
+      ` : "";
+
+      const isXLights = p.category === "xLights & Show";
+      const xlightsCalcHTML = isXLights ? `
+        <details>
+          <summary>🎄 xLights 30% Brightness Power & Port Estimator <span>▾</span></summary>
+          <div class="details-content">
+            <div class="calc-grid">
+              <input type="number" id="xlPx_${p.id}" placeholder="Pixels (e.g. 600)" step="50" oninput="runXLightsCalc('${p.id}')" />
+              <select id="xlVolt_${p.id}" onchange="runXLightsCalc('${p.id}')">
+                <option value="12">12V WS2811</option>
+                <option value="5">5V WS2811</option>
+              </select>
+              <input type="number" id="xlBri_${p.id}" value="30" min="5" max="100" step="5" title="Brightness %" oninput="runXLightsCalc('${p.id}')" />
+            </div>
+            <div class="calc-result" id="xlRes_${p.id}">Enter pixel count for 30%-capped Amps/Watts, Kulp32 ports (200px/port), and 5A fuse injection points.</div>
+          </div>
+        </details>
+      ` : "";
+
+      const isWaterFeature = p.category === "Lawn & Ponds";
+      const waterCalcHTML = isWaterFeature ? `
+        <details>
+          <summary>💧 Waterfall Flow (GPH) & 12V LED Transformer Calc <span>▾</span></summary>
+          <div class="details-content">
+            <div class="calc-grid">
+              <input type="number" id="wfWeir_${p.id}" placeholder="Weir width (in)" step="1" oninput="runWaterCalc('${p.id}')" />
+              <input type="number" id="wfHead_${p.id}" placeholder="Rise/TDH (ft)" step="0.5" oninput="runWaterCalc('${p.id}')" />
+              <input type="number" id="wfLed_${p.id}" placeholder="LED Watts" step="3" oninput="runWaterCalc('${p.id}')" />
+            </div>
+            <div class="calc-result" id="wfRes_${p.id}">Enter weir width (in), elevation rise (ft), and LED wattage for target GPH & transformer sizing.</div>
+          </div>
+        </details>
+      ` : "";
+
+      const timerHTML = `
+        <div class="timer-bar">
+          <div>
+            <span>⏱️ Cure / Dry Timer: </span>
+            <span class="timer-readout" data-timer-id="${p.id}">${p.timerEnd ? formatDuration(Math.max(0, Math.ceil((p.timerEnd - Date.now()) / 1000))) : "Off"}</span>
+          </div>
+          <div style="display:flex; gap:4px;">
+            <button class="small" onclick="startTimer('${p.id}', 30)">30m</button>
+            <button class="small" onclick="startTimer('${p.id}', 120)">2h</button>
+            <button class="small" onclick="startTimer('${p.id}', 1440)">24h</button>
+            ${p.timerEnd ? `<button class="small" style="color:var(--red);" onclick="clearTimer('${p.id}')">✕</button>` : ""}
+          </div>
+        </div>
+      `;
+
+      const checkedSteps = p.checkedSteps || {};
+      const phasesHTML = (p.phases || []).map((ph, phIdx) => {
+        const matsHTML = ph.materials.map((m, mIdx) => {
+          const scaledQty = Number.isInteger(m.qty * scale) ? m.qty * scale : Number((m.qty * scale).toFixed(2));
+          return `
+            <div class="check-item">
+              <label style="${m.owned ? 'text-decoration:line-through; color:var(--muted);' : ''}">
+                <input type="checkbox" ${m.owned ? 'checked' : ''} onchange="toggleOwned('${p.id}', ${phIdx}, ${mIdx})" />
+                <span><strong>${scaledQty} ${m.unit}</strong> ${m.item}</span>
+              </label>
+              ${m.owned ? '<span class="owned-tag">In Garage</span>' : ''}
+            </div>
+          `;
+        }).join("");
+
+        const thumbsHTML = (ph.thumbs && ph.thumbs.length) ? `
+          <div class="thumb-strip">
+            ${ph.thumbs.map(th => {
+              const jumpUrl = p.sourceUrl ? `${p.sourceUrl}${p.sourceUrl.includes('?') ? '&' : '?'}t=${th.timeSec}s` : '#';
+              return `
+                <a class="thumb-card" href="${jumpUrl}" target="_blank" rel="noopener">
+                  <div class="thumb-img">${th.img ? `<img src="${th.img}" alt="${th.label}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.textContent='▶ ${formatTime(th.timeSec)}'"/>` : `▶ ${formatTime(th.timeSec)}`}</div>
+                  <div class="thumb-caption">${th.label} (${formatTime(th.timeSec)})</div>
+                </a>
+              `;
+            }).join("")}
+          </div>
+        ` : "";
+
+        const stepsHTML = ph.steps.map((st, sIdx) => {
+          const stepKey = `${phIdx}_${sIdx}`;
+          const isStepDone = !!checkedSteps[stepKey];
+          return `
+            <li class="step-item">
+              <input type="checkbox" ${isStepDone ? 'checked' : ''} onchange="toggleStep('${p.id}', '${stepKey}')" />
+              <span class="step-num">${sIdx + 1}.</span>
+              <span class="${isStepDone ? 'step-done' : ''}">${st}</span>
+            </li>
+          `;
+        }).join("");
+
+        return `
+          <div class="phase-card">
+            <div class="phase-header">
+              <span class="phase-title">${ph.name}</span>
+              <button class="small" onclick="copyHardwareList('${p.id}', ${phIdx})">📋 Copy Phase List</button>
+            </div>
+            ${thumbsHTML}
+            <div style="margin-bottom:8px;">${matsHTML}</div>
+            <ul class="step-list">${stepsHTML}</ul>
+          </div>
+        `;
+      }).join("");
+
+      bodyHTML = `
+        <div class="card-body">
+          <div class="control-strip">
+            <div class="scale-group">
+              <span>Scale:</span>
+              ${[1, 2, 3].map(n => `<button class="scale-btn ${scale === n ? 'active' : ''}" onclick="setScale('${p.id}', ${n})">${n}x</button>`).join("")}
+              <button class="scale-btn ${![1,2,3].includes(scale) ? 'active' : ''}" onclick="promptCustomScale('${p.id}')">${![1,2,3].includes(scale) ? scale + 'x' : 'Custom'}</button>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <select style="width:auto; padding:5px 8px; font-size:0.8rem;" onchange="setStatus('${p.id}', this.value)">
+                ${["Planned", "In Progress", "Done"].map(st => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`).join("")}
+              </select>
+              <button class="small" onclick="openEditModal('${p.id}')">✏️ Edit</button>
+              <button class="small success" onclick="copyHardwareList('${p.id}', -1)">🛒 Copy Full Buy List</button>
+            </div>
+          </div>
+
+          ${timerHTML}
+
+          <div class="gemini-bar">
+            <span style="font-size:0.82rem; font-weight:700; color:#e9d5ff;">✨ Need troubleshooting or specs?</span>
+            <button class="small primary" onclick="openGeminiModal('project', '${p.id}')">✨ Ask Gemini & Save Answer</button>
+          </div>
+
+          <details>
+            <summary>🧰 Tools & PPE Dropdown (${(p.tools || []).length}) <span>▾</span></summary>
+            <div class="details-content">${toolsHTML}</div>
+          </details>
+
+          ${specsHTML}
+          ${yardCalcHTML}
+          ${xlightsCalcHTML}
+          ${waterCalcHTML}
+          ${phasesHTML}
+
+          <details ${(p.photos || []).length ? "open" : ""}>
+            <summary>📸 Reference & Progress Photos (${(p.photos || []).length}) <span>▾</span></summary>
+            <div class="details-content">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <label style="background:var(--surface-alt); border:1px solid var(--border); padding:7px 11px; border-radius:8px; font-size:0.8rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                  📷 Upload / Snap Photos
+                  <input type="file" accept="image/*" multiple style="display:none;" onchange="handleProjectPhotoUpload('${p.id}', this.files)" />
+                </label>
+                <span style="font-size:0.74rem; color:var(--muted);">Auto-compressed for fast offline storage</span>
+              </div>
+              ${(p.photos || []).length ? `
+                <div class="photo-grid">
+                  ${(p.photos || []).map((ph, idx) => `
+                    <div class="photo-tile">
+                      <img src="${ph.dataUrl}" alt="${ph.caption || 'Photo'}" onclick="openPhotoViewer('${ph.dataUrl}')" />
+                      <button class="photo-del" title="Remove photo" onclick="deleteProjectPhoto('${p.id}', ${idx})">✕</button>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          </details>
+
+          <div class="form-group" style="margin-top:8px;">
+            <label>📝 Field Notes & Hardware Substitutions</label>
+            <textarea rows="3" placeholder="Tap to log field adjustments, fastener swaps, or wiring notes..." onchange="updateProjectNotes('${p.id}', this.value)">${p.notes || ""}</textarea>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:8px;">
+            ${p.sourceUrl ? `<a href="${p.sourceUrl}" target="_blank" style="color:var(--accent); font-size:0.82rem; font-weight:600;">▶ Open Source Video / Guide</a>` : '<span></span>'}
+            <button class="small" style="color:var(--red);" onclick="deleteProject('${p.id}')">Delete</button>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="project-card ${statusClass === 'InProgress' ? 'in-progress' : ''}" data-drag-type="project" data-drag-id="${p.id}">
+        <div class="card-summary" onclick="toggleExpand('${p.id}')">
+          <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
+            <span class="drag-handle" title="Touch & drag to reorder project" onclick="event.stopPropagation()" onpointerdown="startTouchDrag(event, 'project', '${p.id}')">⠿</span>
+            <div style="min-width:0;">
+              <div class="card-title">${p.title}</div>
+              <div class="card-meta">
+                <span class="badge ${statusClass}">${p.status}</span>
+                <span>${p.category}</span>
+                ${scale !== 1 ? `<span style="color:var(--accent);font-weight:700;">• ${scale}x</span>` : ""}
+                ${p.estCost ? `<span>• ${p.estCost}</span>` : ""}
+                ${p.estTime ? `<span>• ${p.estTime}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <span style="color:var(--muted); font-size:1.1rem; flex-shrink:0;">${isOpen ? "▴" : "▾"}</span>
+        </div>
+        ${bodyHTML}
+      </div>
+    `;
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  function formatDuration(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return `${h > 0 ? h + 'h ' : ''}${m}m ${s < 10 ? '0' : ''}${s}s`;
+  }
+
+  function toggleExpand(id) {
+    expandedId = expandedId === id ? null : id;
+    renderProjects();
+  }
+
+  function setScale(id, n) {
+    const p = projects.find(x => x.id === id);
+    if (p) { p.scale = n; saveState(); renderProjects(); }
+  }
+
+  function promptCustomScale(id) {
+    const p = projects.find(x => x.id === id);
+    if (!p) return;
+    const raw = window.prompt("Enter custom scale multiplier (e.g., 1.83 for an 11-ft version of a 6-ft build):", String(p.scale || 1));
+    const val = parseFloat(raw);
+    if (!isNaN(val) && val > 0 && val <= 50) {
+      p.scale = Number(val.toFixed(2));
+      saveState();
+      renderProjects();
+      showToast(`Scaled to ${p.scale}x`);
+    }
+  }
+
+  function setStatus(id, st) {
+    const p = projects.find(x => x.id === id);
+    if (p) { p.status = st; saveState(); renderProjects(); showToast(`Marked as ${st}`); }
+  }
+
+  function toggleTool(id, tIdx) {
+    const p = projects.find(x => x.id === id);
+    if (p) {
+      p.checkedTools = p.checkedTools || {};
+      p.checkedTools[tIdx] = !p.checkedTools[tIdx];
+      saveState();
+      renderProjects();
+    }
+  }
+
+  function toggleStep(id, stepKey) {
+    const p = projects.find(x => x.id === id);
+    if (p) {
+      p.checkedSteps = p.checkedSteps || {};
+      p.checkedSteps[stepKey] = !p.checkedSteps[stepKey];
+      saveState();
+      renderProjects();
+    }
+  }
+
+  function updateProjectNotes(id, val) {
+    const p = projects.find(x => x.id === id);
+    if (p) {
+      p.notes = val;
+      saveState();
+      showToast("Field notes saved.");
+    }
+  }
+
+  function startTimer(id, mins) {
+    const p = projects.find(x => x.id === id);
+    if (!p) return;
+    p.timerEnd = Date.now() + mins * 60 * 1000;
+    saveState();
+    renderProjects();
+    showToast(`Started ${mins}m cure/dry timer!`);
+  }
+
+  function clearTimer(id) {
+    const p = projects.find(x => x.id === id);
+    if (!p) return;
+    delete p.timerEnd;
+    saveState();
+    renderProjects();
+  }
+
+  setInterval(() => {
+    document.querySelectorAll("[data-timer-id]").forEach(el => {
+      const p = projects.find(x => x.id === el.getAttribute("data-timer-id"));
+      if (!p || !p.timerEnd) return;
+      const rem = Math.max(0, Math.ceil((p.timerEnd - Date.now()) / 1000));
+      el.textContent = rem > 0 ? formatDuration(rem) : "DONE!";
+    });
+  }, 1000);
+
+  function runYardCalc(id) {
+    const l = parseFloat(document.getElementById(`calcL_${id}`)?.value || "0");
+    const w = parseFloat(document.getElementById(`calcW_${id}`)?.value || "0");
+    const d = parseFloat(document.getElementById(`calcD_${id}`)?.value || "0");
+    const out = document.getElementById(`calcRes_${id}`);
+    if (!out || l <= 0 || w <= 0 || d <= 0) return;
+    const cuFt = l * w * (d / 12);
+    const cuYd = (cuFt / 27).toFixed(2);
+    const bags80 = Math.ceil(cuFt / 0.6);
+    const bags60 = Math.ceil(cuFt / 0.45);
+    out.textContent = `${cuYd} cu. yds (${cuFt.toFixed(1)} cu. ft) · ~${bags80} bags (80 lb) or ${bags60} bags (60 lb)`;
+  }
+
+  function runXLightsCalc(id) {
+    const px = parseInt(document.getElementById(`xlPx_${id}`)?.value || "0", 10);
+    const volt = parseInt(document.getElementById(`xlVolt_${id}`)?.value || "12", 10);
+    const bri = parseInt(document.getElementById(`xlBri_${id}`)?.value || "30", 10);
+    const out = document.getElementById(`xlRes_${id}`);
+    if (!out || px <= 0) return;
+    const ampsFull = px * 0.06;
+    const ampsScaled = ampsFull * (bri / 100);
+    const watts = Math.round(ampsScaled * volt);
+    const maxPxPerPort = volt === 12 ? 200 : 100;
+    const ports = Math.ceil(px / maxPxPerPort);
+    const channels = px * 3;
+    const universes = Math.ceil(channels / 510);
+    out.textContent = `${px.toLocaleString()} px @ ${volt}V (${bri}%): ~${ampsScaled.toFixed(1)}A (${watts}W) · ${ports} Kulp32 port(s) (5A fuse/port, inject every ${maxPxPerPort} px) · ${channels.toLocaleString()} ch (${universes} DDP univ)`;
+  }
+
+  function runWaterCalc(id) {
+    const weir = parseFloat(document.getElementById(`wfWeir_${id}`)?.value || "0");
+    const head = parseFloat(document.getElementById(`wfHead_${id}`)?.value || "0");
+    const ledW = parseFloat(document.getElementById(`wfLed_${id}`)?.value || "0");
+    const out = document.getElementById(`wfRes_${id}`);
+    if (!out || weir <= 0 || head < 0) return;
+    const targetGph = Math.round(weir * 100);
+    const recPumpGph = Math.round(targetGph * 1.25);
+    const minTransW = Math.ceil(ledW * 1.25);
+    out.textContent = `Target Flow: ${targetGph.toLocaleString()} GPH @ ${head} ft TDH → Rec. Pump: ~${recPumpGph.toLocaleString()} GPH · LED Transformer: ≥${minTransW}W (80% load cap)`;
+  }
+
+  function toggleOwned(id, phIdx, mIdx) {
+    const p = projects.find(x => x.id === id);
+    if (p) {
+      p.phases[phIdx].materials[mIdx].owned = !p.phases[phIdx].materials[mIdx].owned;
+      saveState();
+      renderProjects();
+    }
+  }
+
+  function copyHardwareList(id, phIdx) {
+    const p = projects.find(x => x.id === id);
+    if (!p) return;
+    const scale = p.scale || 1;
+    const targetPhases = phIdx === -1 ? p.phases : [p.phases[phIdx]];
+    const lines = [`HARDWARE LIST: ${p.title} (${scale}x)`];
+    targetPhases.forEach(ph => {
+      const needed = ph.materials.filter(m => !m.owned);
+      if (needed.length) {
+        lines.push(`\n[${ph.name}]`);
+        needed.forEach(m => {
+          const val = m.qty * scale;
+          const q = Number.isInteger(val) ? val : Number(val.toFixed(2));
+          lines.push(`- [ ] ${q} ${m.unit} ${m.item}`);
+        });
+      }
+    });
+    if (lines.length === 1) {
+      showToast("All materials already checked 'In Garage'!");
+      return;
+    }
+    copyTextSafe(lines.join("\n"), "Copied unowned hardware list for Notes!");
+  }
+
+  function copyAllActiveHardwareList() {
+    const active = projects.filter(p => p.status === "In Progress");
+    if (!active.length) {
+      showToast("No 'In Progress' projects pinned.");
+      return;
+    }
+    const lines = [`COMBINED HARDWARE RUN (${active.length} Active Builds)`];
+    active.forEach(p => {
+      const scale = p.scale || 1;
+      const needed = (p.phases || []).flatMap(ph => ph.materials.filter(m => !m.owned));
+      if (needed.length) {
+        lines.push(`\n=== ${p.title} (${scale}x) ===`);
+        needed.forEach(m => {
+          const val = m.qty * scale;
+          const q = Number.isInteger(val) ? val : Number(val.toFixed(2));
+          lines.push(`- [ ] ${q} ${m.unit} ${m.item}`);
+        });
+      }
+    });
+    if (lines.length === 1) {
+      showToast("Everything for your active builds is already 'In Garage'!");
+      return;
+    }
+    copyTextSafe(lines.join("\n"), "Copied combined active buy list for Notes!");
+  }
+
+  async function importRawInput(rawText) {
+    if (!rawText || !rawText.trim()) return;
+    showToast("Importing & auditing project specs...");
+    try {
+      const res = await fetch(`${workerUrl}/import`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input: rawText.trim(), categories: CATEGORIES })
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        showToast(`Rejected: ${data.error || "Missing materials, quantities, or steps."}`);
+        return;
+      }
+      const newProj = applyGarageStockMatch({
+        id: `proj_${Date.now()}`,
+        status: "Planned",
+        scale: 1,
+        notes: "",
+        ...data
+      });
+      projects.unshift(newProj);
+      saveState();
+      renderCategories();
+      renderProjects();
+      showToast(`Imported: ${data.title}`);
+    } catch (err) {
+      showToast("Worker unreachable — check Worker URL in Codespace or use Manual Entry.");
+    }
+  }
+
+  async function pasteFromClipboard() {
+    let raw = "";
+    try {
+      raw = await navigator.clipboard.readText();
+    } catch (e) {
+      showToast("Clipboard blocked — use Manual Entry or allow paste.");
+      return;
+    }
+    if (!raw || !raw.trim()) {
+      showToast("Clipboard is empty.");
+      return;
+    }
+    await importRawInput(raw);
+  }
+
+  async function importFromUrlInput() {
+    const inp = document.getElementById("importUrlInput");
+    const val = (inp?.value || "").trim();
+    if (!val) {
+      showToast("Paste a YouTube or guide URL first.");
+      return;
+    }
+    await importRawInput(val);
+    inp.value = "";
+  }
+
+  let speechRec = null;
+  function toggleVoiceDictation() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      showToast("Voice API not supported in this browser — tap inside the box and use your keyboard mic!");
+      document.getElementById("voiceTextInput")?.focus();
+      return;
+    }
+    const btn = document.getElementById("voiceDictateBtn");
+    const box = document.getElementById("voiceTextInput");
+    if (speechRec) {
+      speechRec.stop();
+      speechRec = null;
+      btn.textContent = "🎙️ Speak";
+      return;
+    }
+    speechRec = new SpeechRecognition();
+    speechRec.continuous = true;
+    speechRec.interimResults = true;
+    speechRec.lang = "en-US";
+    const baseText = box.value ? box.value.trim() + " " : "";
+    speechRec.onresult = (ev) => {
+      let transcript = "";
+      for (let i = 0; i < ev.results.length; i++) {
+        transcript += ev.results[i][0].transcript;
+      }
+      box.value = baseText + transcript;
+    };
+    speechRec.onerror = () => {
+      speechRec = null;
+      btn.textContent = "🎙️ Speak";
+      showToast("Mic stopped — check browser microphone permission.");
+    };
+    speechRec.onend = () => {
+      speechRec = null;
+      btn.textContent = "🎙️ Speak";
+    };
+    speechRec.start();
+    btn.textContent = "⏹ Stop";
+    showToast("Listening... speak your tools, materials & steps!");
+  }
+
+  function parseUnstructuredBuildText(raw) {
+    const lines = raw.split(/\n|(?<=\.)\s+/).map(s => s.trim()).filter(Boolean);
+    const title = lines[0] ? lines[0].replace(/^(project|build|title)\s*:\s*/i, "").slice(0, 80) : "Voice / Text Build";
+    const toolKeywords = /\b(saw|drill|driver|hammer|wrench|pliers|level|sander|grinder|brush|roller|sprayer|tape measure|stud finder|torch|multimeter|crimper|shovel|tamper|cutter|knife|ppe|gloves|glasses|respirator)\b/i;
+    const matKeywords = /^(\d+(?:\.\d+)?)\s*(pcs?|pieces?|boards?|boxes?|bags?|gal|gallons?|qt|quarts?|rolls?|ft|feet|in|inches?|yards?|sets?|kits?|cans?|bottles?|strings?|pots?|slabs?|pairs?|lots?)\b\s*(?:of\s+)?(.+)/i;
+    const altMatKeywords = /\b(screws?|nails?|lags?|bolts?|pvc|pipe|lumber|2x4|2x6|4x4|plywood|birch|cedar|paint|primer|stain|sealer|silicone|glue|adhesive|gravel|mulch|concrete|wire|romex|pixels?|ws2811|fuse|liner|pump|hinges?|pulls?|faucet|sink|mirror|sconces?|sails?|turnbuckles?|xylene|degreaser|etcher)\b/i;
+
+    const tools = [];
+    const materials = [];
+    const steps = [];
+
+    lines.slice(1).forEach(line => {
+      const clean = line.replace(/^[-*•\d.)\s]+/, "").trim();
+      if (!clean) return;
+      const mMatch = clean.match(matKeywords);
+      if (mMatch) {
+        materials.push(`${mMatch[1]} | ${mMatch[2]} | ${mMatch[3]}`);
+      } else if (toolKeywords.test(clean) && clean.length < 75 && !/^(cut|drill|sand|paint|install|mount|attach|measure|dig|pour|apply|mix|wire)\b/i.test(clean)) {
+        tools.push(clean);
+      } else if (altMatKeywords.test(clean) && clean.length < 75 && !/^(cut|drill|sand|paint|install|mount|attach|measure|dig|pour|apply|mix|wire)\b/i.test(clean)) {
+        materials.push(`1 | pc | ${clean}`);
+      } else {
+        steps.push(clean);
+      }
+    });
+
+    return {
+      title,
+      tools: tools.length ? tools : ["Basic hand tools & PPE"],
+      materials: materials.length ? materials : ["1 | lot | Project supplies (verify quantities)"],
+      steps: steps.length ? steps : lines.slice(1)
+    };
+  }
+
+  async function extractFromVoiceOrText() {
+    const raw = (document.getElementById("voiceTextInput")?.value || "").trim();
+    if (!raw) {
+      showToast("Speak or paste your project notes first.");
+      return;
+    }
+    showToast("Gathering materials, tools & steps...");
+    try {
+      const res = await fetch(`${workerUrl}/import`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input: raw, categories: CATEGORIES })
+      });
+      const data = await res.json();
+      if (res.ok && !data.error && data.title) {
+        const newProj = applyGarageStockMatch({
+          id: `proj_${Date.now()}`,
+          status: "Planned",
+          scale: 1,
+          notes: "",
+          ...data
+        });
+        projects.unshift(newProj);
+        saveState();
+        renderCategories();
+        renderProjects();
+        document.getElementById("voiceTextInput").value = "";
+        showToast(`Created: ${data.title}`);
+        return;
+      }
+    } catch (_) {}
+
+    // Local smart fallback so voice/text notes always work offline or when brief
+    const parsed = parseUnstructuredBuildText(raw);
+    openManualModal();
+    document.getElementById("mTitle").value = parsed.title;
+    document.getElementById("mTools").value = parsed.tools.join("\n");
+    document.getElementById("mMaterials").value = parsed.materials.join("\n");
+    document.getElementById("mSteps").value = parsed.steps.join("\n");
+    document.getElementById("mNotes").value = `Captured from notes:\n${raw}`;
+    showToast("Extracted tools, materials & steps — review and tap Save Project!");
+  }
+
+  function populateCategorySelect(selected) {
+    document.getElementById("mCategory").innerHTML = CATEGORIES.map(c =>
+      `<option value="${c}" ${c === selected ? "selected" : ""}>${c}</option>`
+    ).join("");
+  }
+
+  function openManualModal() {
+    document.getElementById("modalHeading").textContent = "Add Project Build";
+    document.getElementById("mEditId").value = "";
+    document.getElementById("mTitle").value = "";
+    populateCategorySelect(CATEGORIES[0]);
+    document.getElementById("mCost").value = "";
+    document.getElementById("mTime").value = "";
+    document.getElementById("mUrl").value = "";
+    document.getElementById("mTools").value = "";
+    document.getElementById("mSpecs").value = "";
+    document.getElementById("mMaterials").value = "";
+    document.getElementById("mSteps").value = "";
+    document.getElementById("mNotes").value = "";
+    document.getElementById("manualModal").style.display = "flex";
+  }
+
+  function openEditModal(id) {
+    const p = projects.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById("modalHeading").textContent = "Edit Project Build";
+    document.getElementById("mEditId").value = p.id;
+    document.getElementById("mTitle").value = p.title || "";
+    populateCategorySelect(p.category || CATEGORIES[0]);
+    document.getElementById("mCost").value = p.estCost || "";
+    document.getElementById("mTime").value = p.estTime || "";
+    document.getElementById("mUrl").value = p.sourceUrl || "";
+    document.getElementById("mTools").value = (p.tools || []).join("\n");
+    document.getElementById("mSpecs").value = (p.specs || []).join("\n");
+    const allMats = (p.phases || []).flatMap(ph => ph.materials || []);
+    document.getElementById("mMaterials").value = allMats.map(m => `${m.qty} | ${m.unit} | ${m.item}`).join("\n");
+    const allSteps = (p.phases || []).flatMap(ph => ph.steps || []);
+    document.getElementById("mSteps").value = allSteps.join("\n");
+    document.getElementById("mNotes").value = p.notes || "";
+    document.getElementById("manualModal").style.display = "flex";
+  }
+
+  function closeManualModal() {
+    document.getElementById("manualModal").style.display = "none";
+  }
+
+  function saveManualProject() {
+    const editId = document.getElementById("mEditId").value.trim();
+    const title = document.getElementById("mTitle").value.trim();
+    const category = document.getElementById("mCategory").value;
+    const estCost = document.getElementById("mCost").value.trim();
+    const estTime = document.getElementById("mTime").value.trim();
+    const sourceUrl = document.getElementById("mUrl").value.trim();
+    const tools = document.getElementById("mTools").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const specs = document.getElementById("mSpecs").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const matLines = document.getElementById("mMaterials").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const stepLines = document.getElementById("mSteps").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const notes = document.getElementById("mNotes").value.trim();
+
+    if (!title || !tools.length || !matLines.length || !stepLines.length) {
+      showToast("Rejected: Title, Tools, Materials, and Directions are all required.");
+      return;
+    }
+
+    const materials = matLines.map(line => {
+      const parts = line.split("|").map(x => x.trim());
+      if (parts.length >= 3) {
+        return { qty: parseFloat(parts[0]) || 1, unit: parts[1], item: parts.slice(2).join(" "), owned: false };
+      }
+      return { qty: 1, unit: "pc", item: line, owned: false };
+    });
+
+    const thumbs = [];
+    const steps = stepLines.map((line, i) => {
+      const match = line.match(/^\[t=(\d+)\]\s*(.*)$/i);
+      if (match) {
+        const sec = parseInt(match[1], 10);
+        const vidId = (sourceUrl.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/) || [])[1];
+        thumbs.push({
+          label: `Step ${i + 1}`,
+          timeSec: sec,
+          img: vidId ? `https://img.youtube.com/vi/${vidId}/mqdefault.jpg` : ""
+        });
+        return match[2];
+      }
+      return line;
+    });
+
+    if (editId) {
+      const existing = projects.find(x => x.id === editId);
+      if (existing) {
+        existing.title = title;
+        existing.category = category;
+        existing.estCost = estCost;
+        existing.estTime = estTime;
+        existing.sourceUrl = sourceUrl;
+        existing.tools = tools;
+        existing.specs = specs;
+        existing.notes = notes;
+        existing.phases = [{
+          name: existing.phases?.[0]?.name || "Phase 1: Full Build",
+          materials,
+          thumbs: thumbs.length ? thumbs : (existing.phases?.[0]?.thumbs || []),
+          steps
+        }];
+      }
+    } else {
+      const created = applyGarageStockMatch({
+        id: `proj_${Date.now()}`,
+        title, category, sourceUrl, status: "Planned", estCost, estTime, scale: 1,
+        tools, specs, notes,
+        phases: [{ name: "Phase 1: Full Build", materials, thumbs, steps }]
+      });
+      projects.unshift(created);
+    }
+
+    saveState();
+    renderCategories();
+    renderProjects();
+    closeManualModal();
+    showToast(editId ? "Project updated!" : "Project saved!");
+  }
+
+  function deleteProject(id) {
+    projects = projects.filter(p => p.id !== id);
+    if (expandedId === id) expandedId = null;
+    saveState();
+    renderCategories();
+    renderProjects();
+    showToast("Project deleted.");
+  }
+
+  // Handle Web Share Target incoming URL/text query params
+  (function handleIncomingShare() {
+    const params = new URLSearchParams(window.location.search);
+    const shared = params.get("url") || params.get("text");
+    if (shared && shared.trim()) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      importRawInput(shared.trim());
+    }
+  })();
+
+  function initTodoSelects() {
+    const catOpts = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+    const addSel = document.getElementById("newTodoCat");
+    if (addSel && !addSel.innerHTML) addSel.innerHTML = catOpts;
+    const filtSel = document.getElementById("todoFilterCat");
+    if (filtSel && !filtSel.innerHTML) {
+      filtSel.innerHTML = `<option value="ALL">All Categories</option>` + catOpts;
+    }
+  }
+
+  function updateNotifBtnLabel() {
+    const btn = document.getElementById("notifPermBtn");
+    if (!btn) return;
+    if (!("Notification" in window)) {
+      btn.textContent = "📅 Use .ics Alerts";
+      return;
+    }
+    if (Notification.permission === "granted") {
+      btn.textContent = "🔔 Alerts Active";
+      btn.classList.remove("primary");
+      btn.classList.add("success");
+    } else if (Notification.permission === "denied") {
+      btn.textContent = "🔕 Blocked in Browser";
+    } else {
+      btn.textContent = "🔔 Enable Alerts";
+    }
+  }
+
+  async function requestNotifPermission() {
+    if (!("Notification" in window)) {
+      showToast("Browser notifications unavailable here — use the 📅 Alert button on any task!");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    updateNotifBtnLabel();
+    if (perm === "granted") {
+      fireSystemNotification("My Project Box", "Notifications enabled! High-priority reminders will alert here.");
+    } else {
+      showToast("Permission not granted — you can still use 📅 Phone Calendar alerts.");
+    }
+  }
+
+  function fireSystemNotification(title, body) {
+    if (!("Notification" in window) || Notification.permission !== "granted") {
+      showToast(`${title}: ${body}`);
+      return;
+    }
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.ready.then(reg => {
+        reg.showNotification(title, { body, icon: "./icon-192.png", badge: "./icon-192.png" });
+      }).catch(() => new Notification(title, { body }));
+    } else {
+      new Notification(title, { body });
+    }
+  }
+
+  function sendPriorityDigestNotif() {
+    const highs = todos.filter(t => !t.done && t.priority === "high");
+    const msg = highs.length
+      ? `${highs.length} High-Priority Task(s): ${highs.slice(0, 3).map(t => t.text).join(" • ")}`
+      : "No High-Priority tasks pending right now!";
+    fireSystemNotification("⚡ My Project Box Priority Check", msg);
+  }
+
+  function addTodoItem() {
+    const inp = document.getElementById("newTodoText");
+    const text = inp.value.trim();
+    if (!text) {
+      showToast("Type a task first.");
+      return;
+    }
+    const category = document.getElementById("newTodoCat").value || CATEGORIES[0];
+    const priority = document.getElementById("newTodoPrio").value || "normal";
+    todos.unshift({
+      id: `td_${Date.now()}`,
+      text,
+      category,
+      priority,
+      done: false,
+      remindAt: ""
+    });
+    inp.value = "";
+    saveTodos();
+    renderTodos();
+    showToast("Task added!");
+  }
+
+  function toggleTodoDone(id) {
+    const t = todos.find(x => x.id === id);
+    if (!t) return;
+    t.done = !t.done;
+    saveTodos();
+    renderTodos();
+  }
+
+  function cycleTodoPriority(id) {
+    const t = todos.find(x => x.id === id);
+    if (!t) return;
+    const order = ["high", "normal", "low"];
+    const next = order[(order.indexOf(t.priority) + 1) % order.length];
+    t.priority = next;
+    saveTodos();
+    renderTodos();
+    showToast(`Priority set to ${next.toUpperCase()}`);
+  }
+
+  function toggleTodoExpand(id) {
+    expandedTodoId = expandedTodoId === id ? null : id;
+    renderTodos();
+  }
+
+  function sortTodosByPriority() {
+    const rank = { high: 0, normal: 1, low: 2 };
+    todos.sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1);
+    });
+    saveTodos();
+    renderTodos();
+    showToast("Sorted tasks High → Normal → Low!");
+  }
+
+  function setTodoReminder(id) {
+    const t = todos.find(x => x.id === id);
+    if (!t) return;
+    const defaultDt = new Date(Date.now() + 3600 * 1000);
+    const pad = n => String(n).padStart(2, "0");
+    const suggested = `${defaultDt.getFullYear()}-${pad(defaultDt.getMonth() + 1)}-${pad(defaultDt.getDate())} ${pad(defaultDt.getHours())}:${pad(defaultDt.getMinutes())}`;
+    const raw = window.prompt("Set reminder date & time (YYYY-MM-DD HH:MM), or leave blank to clear:", t.remindAt || suggested);
+    if (raw === null) return;
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      t.remindAt = "";
+      t.notified = false;
+      saveTodos();
+      renderTodos();
+      showToast("Reminder cleared.");
+      return;
+    }
+    const parsed = new Date(trimmed.replace(" ", "T"));
+    if (isNaN(parsed.getTime())) {
+      showToast("Invalid date/time format. Use YYYY-MM-DD HH:MM.");
+      return;
+    }
+    t.remindAt = trimmed;
+    t.notified = false;
+    saveTodos();
+    renderTodos();
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().then(updateNotifBtnLabel);
+    }
+    showToast(`Reminder set for ${trimmed}`);
+  }
+
+  function exportTodoIcs(id) {
+    const t = todos.find(x => x.id === id);
+    if (!t) return;
+    const start = t.remindAt ? new Date(t.remindAt.replace(" ", "T")) : new Date(Date.now() + 3600 * 1000);
+    const end = new Date(start.getTime() + 30 * 60 * 1000);
+    const toIcsUtc = d => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//My Project Box//ToDo Alert//EN",
+      "BEGIN:VEVENT",
+      `UID:${t.id}@projectbox`,
+      `DTSTAMP:${toIcsUtc(new Date())}`,
+      `DTSTART:${toIcsUtc(start)}`,
+      `DTEND:${toIcsUtc(end)}`,
+      `SUMMARY:[${t.priority.toUpperCase()}] ${t.text}`,
+      `DESCRIPTION:Category: ${t.category} — My Project Box To-Do`,
+      "BEGIN:VALARM",
+      "TRIGGER:-PT0M",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${t.text}`,
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `todo-${t.id}.ics`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Downloaded phone calendar alert (.ics)!");
+  }
+
+  function promoteTodoToProject(id) {
+    const t = todos.find(x => x.id === id);
+    if (!t) return;
+    switchTopTab("projects");
+    openManualModal();
+    document.getElementById("mTitle").value = t.text;
+    populateCategorySelect(t.category || CATEGORIES[0]);
+    showToast("Pre-filled project form! Add tools, materials & steps to save.");
+  }
+
+  function deleteTodoItem(id) {
+    todos = todos.filter(x => x.id !== id);
+    saveTodos();
+    renderTodos();
+    showToast("Task removed.");
+  }
+
+  function toggleShowDoneTodos() {
+    showDoneTodos = !showDoneTodos;
+    document.getElementById("toggleDoneTodosBtn").textContent = showDoneTodos ? "Hide Completed" : "Show Completed";
+    renderTodos();
+  }
+
+  function copyTodoChecklist() {
+    const open = todos.filter(t => !t.done);
+    if (!open.length) {
+      showToast("No active tasks to copy.");
+      return;
+    }
+    const lines = ["MY PROJECT BOX — TO-DO LIST"];
+    ["high", "normal", "low"].forEach(p => {
+      const group = open.filter(t => t.priority === p);
+      if (group.length) {
+        lines.push(`\n[${p.toUpperCase()} PRIORITY]`);
+        group.forEach(t => lines.push(`- [ ] ${t.text} (${t.category})`));
+      }
+    });
+    copyTextSafe(lines.join("\n"), "Copied To-Do checklist!");
+  }
+
+  function renderTodos() {
+    const pFilt = document.getElementById("todoFilterPrio")?.value || "ALL";
+    const cFilt = document.getElementById("todoFilterCat")?.value || "ALL";
+    const list = document.getElementById("todoList");
+    if (!list) return;
+
+    const visible = todos.filter(t => {
+      if (!showDoneTodos && t.done) return false;
+      if (pFilt !== "ALL" && t.priority !== pFilt) return false;
+      if (cFilt !== "ALL" && t.category !== cFilt) return false;
+      return true;
+    });
+
+    if (!visible.length) {
+      list.innerHTML = `<div class="section-box" style="text-align:center; color:var(--muted);">No matching tasks.</div>`;
+      return;
+    }
+
+    const prioLabels = { high: "🔴 HIGH", normal: "🟡 NORMAL", low: "⚪ LOW" };
+    list.innerHTML = visible.map(t => {
+      const isTodoOpen = expandedTodoId === t.id;
+      return `
+      <div class="todo-item prio-${t.priority} ${t.done ? 'done-item' : ''}" data-drag-type="todo" data-drag-id="${t.id}">
+        <div class="todo-top">
+          <span class="drag-handle" title="Touch & drag to reorder task" onpointerdown="startTouchDrag(event, 'todo', '${t.id}')">⠿</span>
+          <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodoDone('${t.id}')" />
+          <div class="todo-text" onclick="toggleTodoExpand('${t.id}')" style="${t.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${t.text}</div>
+          <button class="todo-expand-btn" onclick="toggleTodoExpand('${t.id}')" title="Show/Hide Details">${isTodoOpen ? "▴" : "▾"}</button>
+        </div>
+        ${isTodoOpen ? `
+          <div class="todo-dropdown">
+            <div class="todo-meta">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button class="prio-pill ${t.priority}" title="Tap to shift priority" onclick="cycleTodoPriority('${t.id}')">${prioLabels[t.priority] || "🟡 NORMAL"}</button>
+                <span style="font-size:0.78rem; color:var(--muted);">${t.category}</span>
+                ${t.remindAt ? `<span style="font-size:0.75rem; color:var(--accent);">⏰ ${t.remindAt}</span>` : ""}
+              </div>
+              <div class="todo-actions">
+                <label class="icon-btn" style="border:1px solid var(--border); border-radius:8px; cursor:pointer; font-weight:600;" title="Attach Photo">
+                  📷
+                  <input type="file" accept="image/*" multiple style="display:none;" onchange="handleTodoPhotoUpload('${t.id}', this.files)" />
+                </label>
+                <button class="icon-btn" title="Ask Gemini & Attach Answer" onclick="openGeminiModal('todo', '${t.id}')">✨</button>
+                <button class="icon-btn" title="Set App Reminder" onclick="setTodoReminder('${t.id}')">⏰</button>
+                <button class="icon-btn" title="Send to Phone Calendar (.ics)" onclick="exportTodoIcs('${t.id}')">📅</button>
+                <button class="icon-btn" title="Promote to Full Project Card" onclick="promoteTodoToProject('${t.id}')">🔨</button>
+                <button class="icon-btn" style="color:var(--red);" title="Delete" onclick="deleteTodoItem('${t.id}')">✕</button>
+              </div>
+            </div>
+            ${(t.photos || []).length ? `
+              <div class="todo-photo-strip" style="padding-left:4px;">
+                ${(t.photos || []).map((ph, pIdx) => `
+                  <div class="todo-photo-thumb">
+                    <img src="${ph.dataUrl}" alt="Task photo" onclick="openPhotoViewer('${ph.dataUrl}')" />
+                    <button class="photo-del" style="padding:1px 4px; font-size:0.65rem;" onclick="deleteTodoPhoto('${t.id}', ${pIdx})">✕</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+            ${t.aiNotes ? `<div style="font-size:0.82rem; color:#e9d5ff; white-space:pre-line; background:rgba(168,85,247,0.08); padding:8px 10px; border-radius:6px;">${t.aiNotes}</div>` : ""}
+          </div>
+        ` : ""}
+      </div>
+    `}).join("");
+  }
+
+  // Compress uploaded photos via HTML5 Canvas so localStorage stays fast and well under 5MB quota
+  function compressImageFile(file, maxDim = 900, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleProjectPhotoUpload(id, fileList) {
+    const p = projects.find(x => x.id === id);
+    if (!p || !fileList || !fileList.length) return;
+    p.photos = p.photos || [];
+    showToast("Compressing & saving photo(s)...");
+    try {
+      for (const f of Array.from(fileList)) {
+        const dataUrl = await compressImageFile(f);
+        p.photos.push({ dataUrl, caption: f.name, addedAt: Date.now() });
+      }
+      saveState();
+      renderProjects();
+      showToast(`Added ${fileList.length} photo(s) to project!`);
+    } catch (e) {
+      showToast("Storage full or invalid image — export JSON backup if needed.");
+    }
+  }
+
+  function deleteProjectPhoto(id, idx) {
+    const p = projects.find(x => x.id === id);
+    if (!p || !p.photos) return;
+    p.photos.splice(idx, 1);
+    saveState();
+    renderProjects();
+    showToast("Photo removed.");
+  }
+
+  async function handleTodoPhotoUpload(id, fileList) {
+    const t = todos.find(x => x.id === id);
+    if (!t || !fileList || !fileList.length) return;
+    t.photos = t.photos || [];
+    showToast("Compressing task photo(s)...");
+    try {
+      for (const f of Array.from(fileList)) {
+        const dataUrl = await compressImageFile(f, 800, 0.7);
+        t.photos.push({ dataUrl, caption: f.name });
+      }
+      saveTodos();
+      renderTodos();
+      showToast(`Attached ${fileList.length} photo(s) to task!`);
+    } catch (e) {
+      showToast("Could not save photo (storage limit reached).");
+    }
+  }
+
+  function deleteTodoPhoto(id, idx) {
+    const t = todos.find(x => x.id === id);
+    if (!t || !t.photos) return;
+    t.photos.splice(idx, 1);
+    saveTodos();
+    renderTodos();
+    showToast("Task photo removed.");
+  }
+
+  function openPhotoViewer(src) {
+    document.getElementById("photoViewerImg").src = src;
+    document.getElementById("photoViewerModal").style.display = "flex";
+  }
+
+  // Ask Gemini & Save Answer Directly Into Project / To-Do
+  function openGeminiModal(targetType, targetId) {
+    document.getElementById("gemTargetType").value = targetType;
+    document.getElementById("gemTargetId").value = targetId;
+    document.getElementById("gemQuestion").value = "";
+    document.getElementById("gemAnswerInput").value = "";
+    document.getElementById("gemTargetSectionGroup").style.display = targetType === "project" ? "block" : "none";
+    document.getElementById("geminiModal").style.display = "flex";
+  }
+
+  function closeGeminiModal() {
+    document.getElementById("geminiModal").style.display = "none";
+  }
+
+  function launchGeminiWithContext() {
+    const type = document.getElementById("gemTargetType").value;
+    const id = document.getElementById("gemTargetId").value;
+    const q = document.getElementById("gemQuestion").value.trim() || "What should I watch out for and what are the exact steps/specs for this?";
+    let promptBundle = "";
+
+    if (type === "project") {
+      const p = projects.find(x => x.id === id);
+      if (p) {
+        const specsTxt = (p.specs || []).join("\n- ");
+        const matsTxt = (p.phases || []).flatMap(ph => ph.materials.map(m => `${m.qty} ${m.unit} ${m.item}`)).join(", ");
+        promptBundle = [
+          `PROJECT CONTEXT (${p.category}): ${p.title}`,
+          specsTxt ? `SPECS:\n- ${specsTxt}` : "",
+          matsTxt ? `MATERIALS: ${matsTxt}` : "",
+          p.notes ? `FIELD NOTES: ${p.notes}` : "",
+          `\nMY QUESTION: ${q}`,
+          `\n(Please give a concise, practical answer I can paste directly back into my My Project Box build card.)`
+        ].filter(Boolean).join("\n");
+      }
+    } else {
+      const t = todos.find(x => x.id === id);
+      if (t) {
+        promptBundle = `HOME TO-DO TASK (${t.category} · ${t.priority.toUpperCase()} priority): ${t.text}\n\nMY QUESTION: ${q}\n\n(Give a concise step-by-step answer I can save to my task card.)`;
+      }
+    }
+
+    copyTextSafe(promptBundle, "Copied project context! Opening Gemini — paste & ask!");
+    window.open("https://gemini.google.com/app", "_blank", "noopener");
+  }
+
+  async function pasteGeminiAnswer() {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) {
+        document.getElementById("gemAnswerInput").value = txt;
+        showToast("Pasted answer from clipboard!");
+      } else {
+        showToast("Clipboard is empty.");
+      }
+    } catch (e) {
+      showToast("Long-press inside the answer box and tap Paste.");
+    }
+  }
+
+  function saveGeminiAnswer() {
+    const type = document.getElementById("gemTargetType").value;
+    const id = document.getElementById("gemTargetId").value;
+    const ans = document.getElementById("gemAnswerInput").value.trim();
+    const q = document.getElementById("gemQuestion").value.trim();
+    if (!ans) {
+      showToast("Paste Gemini's answer first.");
+      return;
+    }
+
+    const stamp = new Date().toLocaleDateString();
+    if (type === "project") {
+      const p = projects.find(x => x.id === id);
+      if (!p) return;
+      const mode = document.getElementById("gemSaveMode").value;
+      if (mode === "specs") {
+        p.specs = p.specs || [];
+        ans.split("\n").map(l => l.replace(/^[-*•\d.)\s]+/, "").trim()).filter(Boolean).forEach(line => p.specs.push(line));
+      } else if (mode === "steps" && p.phases && p.phases.length) {
+        ans.split("\n").map(l => l.replace(/^[-*•\d.)\s]+/, "").trim()).filter(Boolean).forEach(line => p.phases[0].steps.push(line));
+      } else {
+        const header = q ? `\n\n[✨ Gemini (${stamp}) — Q: ${q}]\n` : `\n\n[✨ Gemini (${stamp})]\n`;
+        p.notes = ((p.notes || "").trim() + header + ans).trim();
+      }
+      saveState();
+      renderProjects();
+      showToast("Saved Gemini's answer into your project!");
+    } else {
+      const t = todos.find(x => x.id === id);
+      if (!t) return;
+      const header = q ? `✨ Q: ${q}\n` : `✨ Gemini Note (${stamp}):\n`;
+      t.aiNotes = ((t.aiNotes || "").trim() + (t.aiNotes ? "\n\n" : "") + header + ans).trim();
+      saveTodos();
+      renderTodos();
+      showToast("Saved Gemini's answer onto task!");
+    }
+    closeGeminiModal();
+  }
+
+  // Background check every 15s for due To-Do reminders while app is open
+  setInterval(() => {
+    const now = Date.now();
+    let changed = false;
+    todos.forEach(t => {
+      if (!t.done && t.remindAt && !t.notified) {
+        const due = new Date(t.remindAt.replace(" ", "T")).getTime();
+        if (!isNaN(due) && now >= due) {
+          t.notified = true;
+          changed = true;
+          fireSystemNotification(`⏰ To-Do Reminder (${t.priority.toUpperCase()})`, t.text);
+        }
+      }
+    });
+    if (changed) saveTodos();
+  }, 15000);
+
+  // Touch & Pointer Drag-and-Drop Reordering for both Projects and To-Dos
+  let dragState = null;
+
+  function startTouchDrag(e, type, id) {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const selector = `[data-drag-type="${type}"][data-drag-id="${id}"]`;
+    const sourceEl = document.querySelector(selector);
+    if (!sourceEl) return;
+
+    sourceEl.classList.add("dragging");
+    dragState = { type, id, targetId: null, insertAfter: false };
+
+    const onMove = (ev) => {
+      if (!dragState) return;
+      const clientY = ev.clientY ?? (ev.touches && ev.touches[0]?.clientY);
+      if (clientY == null) return;
+
+      if (clientY < 80) window.scrollBy(0, -10);
+      else if (clientY > window.innerHeight - 80) window.scrollBy(0, 10);
+
+      document.querySelectorAll(".drag-over-above, .drag-over-below").forEach(el => {
+        el.classList.remove("drag-over-above", "drag-over-below");
+      });
+
+      const candidates = Array.from(document.querySelectorAll(`[data-drag-type="${type}"]`))
+        .filter(el => el.getAttribute("data-drag-id") !== id);
+
+      let closest = null;
+      let closestDist = Infinity;
+      let after = false;
+
+      candidates.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        const dist = Math.abs(clientY - midY);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closest = el;
+          after = clientY > midY;
+        }
+      });
+
+      if (closest) {
+        dragState.targetId = closest.getAttribute("data-drag-id");
+        dragState.insertAfter = after;
+        closest.classList.add(after ? "drag-over-below" : "drag-over-above");
+      } else {
+        dragState.targetId = null;
+      }
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+
+      document.querySelectorAll(".dragging, .drag-over-above, .drag-over-below").forEach(el => {
+        el.classList.remove("dragging", "drag-over-above", "drag-over-below");
+      });
+
+      if (dragState && dragState.targetId && dragState.targetId !== dragState.id) {
+        const list = dragState.type === "project" ? projects : todos;
+        const fromIdx = list.findIndex(x => x.id === dragState.id);
+        if (fromIdx >= 0) {
+          const [moved] = list.splice(fromIdx, 1);
+          let toIdx = list.findIndex(x => x.id === dragState.targetId);
+          if (toIdx >= 0) {
+            if (dragState.insertAfter) toIdx += 1;
+            list.splice(toIdx, 0, moved);
+          } else {
+            list.splice(fromIdx, 0, moved);
+          }
+          if (dragState.type === "project") {
+            saveState();
+            renderProjects();
+            showToast("Project order updated!");
+          } else {
+            saveTodos();
+            renderTodos();
+            showToast("To-Do order updated!");
+          }
+        }
+      }
+      dragState = null;
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }
+
+  // Initial render on load
+  renderCategories();
+  renderProjects();
+  updateTodoBadge();
+</script>
+</body>
+</html>
