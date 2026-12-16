@@ -34,24 +34,31 @@
     .top-tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 10px 8px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center; }
     .top-tab.active { background: var(--surface-alt); color: var(--accent); border-color: var(--accent); }
 
-    .todo-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .todo-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; transition: transform 0.12s, box-shadow 0.12s; }
     .todo-item.prio-high { border-left: 4px solid var(--red); }
     .todo-item.prio-normal { border-left: 4px solid var(--amber); }
     .todo-item.prio-low { border-left: 4px solid var(--border); }
     .todo-item.done-item { opacity: 0.55; }
-    .todo-top { display: flex; align-items: flex-start; gap: 10px; }
-    .todo-top input[type="checkbox"] { width: 19px; height: 19px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; cursor: pointer; }
-    .todo-text { flex: 1; font-size: 0.94rem; font-weight: 600; line-height: 1.35; }
-    .todo-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding-left: 29px; }
-    .prio-pill { padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer; border: 1px solid transparent; }
+    .todo-item.dragging, .project-card.dragging { opacity: 0.92; transform: scale(1.015); box-shadow: 0 10px 28px rgba(56,189,248,0.35); border-color: var(--accent) !important; z-index: 50; position: relative; }
+    .drag-over-above { border-top: 3px solid var(--accent) !important; }
+    .drag-over-below { border-bottom: 3px solid var(--accent) !important; }
+    .drag-handle { touch-action: none; cursor: grab; color: var(--muted); font-size: 1.2rem; line-height: 1; padding: 4px 6px; border-radius: 6px; user-select: none; -webkit-user-select: none; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .drag-handle:active { cursor: grabbing; color: var(--accent); background: rgba(56,189,248,0.12); }
+    .todo-top { display: flex; align-items: center; gap: 10px; }
+    .todo-top input[type="checkbox"] { width: 21px; height: 21px; accent-color: var(--green); flex-shrink: 0; cursor: pointer; }
+    .todo-text { flex: 1; font-size: 1.08rem; font-weight: 700; line-height: 1.35; cursor: pointer; }
+    .todo-expand-btn { background: transparent; border: none; color: var(--muted); font-size: 1.05rem; padding: 4px 8px; flex-shrink: 0; }
+    .todo-dropdown { border-top: 1px solid rgba(51,65,85,0.6); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .todo-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding-left: 4px; }
+    .prio-pill { padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; border: 1px solid transparent; }
     .prio-pill.high { background: rgba(239,68,68,0.18); color: var(--red); border-color: rgba(239,68,68,0.4); }
     .prio-pill.normal { background: rgba(245,158,11,0.18); color: var(--amber); border-color: rgba(245,158,11,0.4); }
     .prio-pill.low { background: rgba(148,163,184,0.15); color: var(--muted); border-color: var(--border); }
-    .todo-actions { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-    .icon-btn { padding: 4px 7px; font-size: 0.75rem; background: var(--bg); }
+    .todo-actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .icon-btn { padding: 5px 8px; font-size: 0.78rem; background: var(--bg); }
 
     .section-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .section-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); cursor: pointer; }
 
     .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     button { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
@@ -70,7 +77,7 @@
     .cat-pill.active { border-color: var(--accent); background: rgba(56,189,248,0.12); }
     .cat-count { background: var(--surface-alt); padding: 2px 7px; border-radius: 99px; font-size: 0.75rem; color: var(--muted); }
 
-    .project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+    .project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; transition: transform 0.12s, box-shadow 0.12s; }
     .project-card.in-progress { border-color: var(--amber); }
     .card-summary { padding: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 10px; }
     .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
@@ -109,7 +116,7 @@
     .photo-tile { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #0b1120; aspect-ratio: 1 / 1; }
     .photo-tile img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; display: block; }
     .photo-del { position: absolute; top: 4px; right: 4px; background: rgba(2,6,23,0.82); color: var(--red); border: 1px solid rgba(239,68,68,0.5); border-radius: 6px; padding: 2px 6px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
-    .todo-photo-strip { display: flex; gap: 6px; overflow-x: auto; padding-left: 29px; padding-top: 2px; }
+    .todo-photo-strip { display: flex; gap: 6px; overflow-x: auto; padding-top: 2px; }
     .todo-photo-thumb { position: relative; width: 56px; height: 56px; border-radius: 7px; overflow: hidden; border: 1px solid var(--border); flex-shrink: 0; }
     .todo-photo-thumb img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
     .gemini-bar { display: flex; gap: 6px; flex-wrap: wrap; background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.4); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; align-items: center; justify-content: space-between; }
@@ -120,12 +127,12 @@
     .step-num { font-weight: 800; color: var(--accent); min-width: 18px; }
     .step-done { text-decoration: line-through; color: var(--muted); }
 
-    .timer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.82rem; }
-    .timer-readout { font-family: ui-monospace, monospace; font-weight: 800; color: var(--amber); font-size: 0.95rem; }
+    .timer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.85rem; }
+    .timer-readout { font-weight: 800; color: var(--amber); font-size: 0.96rem; }
     .calc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
     .calc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
-    .calc-result { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.82rem; color: var(--green); font-weight: 700; line-height: 1.4; }
-    .spec-pill { display: inline-block; background: var(--bg); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; margin: 3px 4px 3px 0; font-family: ui-monospace, monospace; }
+    .calc-result { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.85rem; color: var(--green); font-weight: 700; line-height: 1.4; }
+    .spec-pill { display: block; background: var(--bg); border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px; font-size: 0.88rem; line-height: 1.4; margin: 5px 0; color: var(--text); }
     .backup-warn { background: rgba(245,158,11,0.15); border: 1px solid var(--amber); color: var(--amber); padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
 
     .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #020617; border: 1px solid var(--accent); color: var(--text); padding: 10px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; z-index: 999; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
@@ -153,19 +160,37 @@
 <!-- PROJECTS TAB -->
 <div id="projectsView">
   <div class="section-box">
-    <div class="section-header">
+    <div class="section-header" onclick="toggleSection('importPanel', 'toggleImportBtn')">
       <span>Manual Entry / Import Project</span>
+      <button class="small" id="toggleImportBtn" onclick="event.stopPropagation(); toggleSection('importPanel', 'toggleImportBtn')">Show ▾</button>
     </div>
-    <div class="btn-row">
-      <button onclick="openManualModal()">➕ Manual Entry</button>
-      <button class="primary" onclick="pasteFromClipboard()">📋 Paste from Clipboard</button>
+    <div id="importPanel" style="display:none; margin-top:10px;">
+      <div class="form-group">
+        <label>YouTube Video or Guide URL</label>
+        <input type="url" id="importUrlInput" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." />
+      </div>
+      <div class="btn-row" style="margin-top:6px; margin-bottom:10px;">
+        <button class="primary" onclick="importFromUrlInput()">⚡ Auto-Fill & Save Project</button>
+        <button onclick="pasteFromClipboard()">📋 Paste from Clipboard</button>
+        <button onclick="openManualModal()">➕ Manual Entry</button>
+      </div>
+      <div class="form-group" style="margin-bottom:4px;">
+        <label>🎙️ Voice Dictation or Pasted Notes → Auto-Extract Tools, Materials & Steps</label>
+        <div style="display:flex; gap:6px; align-items:flex-start;">
+          <textarea id="voiceTextInput" rows="3" placeholder="Tap mic button or use keyboard voice dictation to describe materials, quantities, tools, and steps..."></textarea>
+          <button class="small" id="voiceDictateBtn" style="flex-shrink:0; padding:10px;" onclick="toggleVoiceDictation()" title="Speak Project Details">🎙️ Speak</button>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="success small" onclick="extractFromVoiceOrText()">✨ Gather Materials, Tools & Steps</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="section-box">
-    <div class="section-header">
+    <div class="section-header" onclick="toggleBrowse()">
       <span>Search & Categories</span>
-      <button class="small" id="toggleBrowseBtn" onclick="toggleBrowse()">Show</button>
+      <button class="small" id="toggleBrowseBtn" onclick="event.stopPropagation(); toggleBrowse()">Show ▾</button>
     </div>
     <div id="browsePanel" style="display:none;">
       <div class="search-bar">
@@ -177,7 +202,7 @@
   </div>
 
   <div id="pinnedSection" style="display:none; margin-bottom: 12px;">
-    <div class="section-header" style="margin-bottom:6px; color: var(--amber);">
+    <div class="section-header" style="margin-bottom:6px; color: var(--amber); cursor:default;">
       <span>⚡ Active Builds (Pinned)</span>
       <button class="small success" onclick="copyAllActiveHardwareList()">🛒 Copy All Active Buy List</button>
     </div>
@@ -190,42 +215,50 @@
 <!-- TO-DO TAB -->
 <div id="todosView" style="display:none;">
   <div class="section-box">
-    <div class="section-header">
+    <div class="section-header" onclick="toggleSection('quickAddPanel', 'toggleQuickAddBtn')">
       <span>Quick Add Task</span>
-      <button class="small primary" id="notifPermBtn" onclick="requestNotifPermission()">🔔 Enable Alerts</button>
+      <button class="small" id="toggleQuickAddBtn" onclick="event.stopPropagation(); toggleSection('quickAddPanel', 'toggleQuickAddBtn')">Show ▾</button>
     </div>
-    <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-      <input type="text" id="newTodoText" placeholder="Add a home, yard, or xLights task..." onkeydown="if(event.key==='Enter') addTodoItem()" />
-      <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:6px;">
-        <select id="newTodoCat"></select>
-        <select id="newTodoPrio">
-          <option value="high">🔴 High Priority</option>
-          <option value="normal" selected>🟡 Normal Priority</option>
-          <option value="low">⚪ Low Priority</option>
-        </select>
-        <button class="primary" onclick="addTodoItem()">➕ Add</button>
+    <div id="quickAddPanel" style="display:none; margin-top:10px;">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <input type="text" id="newTodoText" placeholder="Add a home, yard, or xLights task..." onkeydown="if(event.key==='Enter') addTodoItem()" />
+        <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:6px;">
+          <select id="newTodoCat"></select>
+          <select id="newTodoPrio">
+            <option value="high">🔴 High Priority</option>
+            <option value="normal" selected>🟡 Normal Priority</option>
+            <option value="low">⚪ Low Priority</option>
+          </select>
+          <button class="primary" onclick="addTodoItem()">➕ Add</button>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button class="small primary" id="notifPermBtn" onclick="requestNotifPermission()">🔔 Enable Alerts</button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="section-box">
-    <div class="section-header">
+    <div class="section-header" onclick="toggleSection('todoFilterPanel', 'toggleTodoFilterBtn')">
       <span>Filter & Priority Actions</span>
-      <button class="small" onclick="sendPriorityDigestNotif()">📣 Send Priority Alert</button>
+      <button class="small" id="toggleTodoFilterBtn" onclick="event.stopPropagation(); toggleSection('todoFilterPanel', 'toggleTodoFilterBtn')">Show ▾</button>
     </div>
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:10px;">
-      <select id="todoFilterPrio" onchange="renderTodos()">
-        <option value="ALL">All Priorities</option>
-        <option value="high">🔴 High Priority Only</option>
-        <option value="normal">🟡 Normal Priority Only</option>
-        <option value="low">⚪ Low Priority Only</option>
-      </select>
-      <select id="todoFilterCat" onchange="renderTodos()"></select>
-    </div>
-    <div class="btn-row">
-      <button class="small" onclick="sortTodosByPriority()">⚡ Auto-Sort High → Low</button>
-      <button class="small" onclick="copyTodoChecklist()">📋 Copy Active List</button>
-      <button class="small" id="toggleDoneTodosBtn" onclick="toggleShowDoneTodos()">Show Completed</button>
+    <div id="todoFilterPanel" style="display:none; margin-top:10px;">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <select id="todoFilterPrio" onchange="renderTodos()">
+          <option value="ALL">All Priorities</option>
+          <option value="high">🔴 High Priority Only</option>
+          <option value="normal">🟡 Normal Priority Only</option>
+          <option value="low">⚪ Low Priority Only</option>
+        </select>
+        <select id="todoFilterCat" onchange="renderTodos()"></select>
+      </div>
+      <div class="btn-row">
+        <button class="small" onclick="sortTodosByPriority()">⚡ Auto-Sort High → Low</button>
+        <button class="small" onclick="copyTodoChecklist()">📋 Copy Active List</button>
+        <button class="small" id="toggleDoneTodosBtn" onclick="toggleShowDoneTodos()">Show Completed</button>
+        <button class="small" onclick="sendPriorityDigestNotif()">📣 Send Priority Alert</button>
+      </div>
     </div>
   </div>
 
@@ -235,7 +268,7 @@
 <!-- CODESPACE TAB -->
 <div id="codespaceView" style="display:none;">
   <div class="section-box">
-    <div class="section-header">
+    <div class="section-header" style="cursor:default;">
       <span>Codespace · JSON, Garage Stock & Config</span>
       <span id="csStatus" style="color:var(--green); font-size:0.75rem;">Ready</span>
     </div>
@@ -256,7 +289,7 @@
     <div class="form-group">
       <label>Common Garage Stock (Auto-marks matching items "In Garage" on import — comma-separated)</label>
       <div style="display:flex; gap:8px;">
-        <input type="text" id="csGarageStock" placeholder="deck screws, 3/4 pvc, spar urethane, landscape fabric, ws2811" />
+        <input type="text" id="csGarageStock" placeholder="Empty — add items like: deck screws, 3/4 pvc, spar urethane" />
         <button class="small" onclick="saveGarageStock()">Save Stock</button>
       </div>
     </div>
@@ -377,7 +410,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const DEFAULT_WORKER_URL = "https://project-import.your-subdomain.workers.dev";
+  const DEFAULT_WORKER_URL = "https://project-import.jekikeyes.workers.dev";
   const CATEGORIES = [
     "Bathroom & Remodel",
     "Concrete & Foundations",
@@ -1052,10 +1085,11 @@
     if (added > 0) localStorage.setItem("jeff_project_box_v1", JSON.stringify(projects));
   })();
   let workerUrl = localStorage.getItem("jeff_project_box_worker_url") || DEFAULT_WORKER_URL;
-  let garageStock = JSON.parse(localStorage.getItem("jeff_project_box_garage_stock") || '["deck screws","3/4 pvc","spar urethane","landscape fabric","ws2811","painter\'s tape","duct tape"]');
+  let garageStock = JSON.parse(localStorage.getItem("jeff_project_box_garage_stock") || "[]");
   let lastBackupTs = Number(localStorage.getItem("jeff_project_box_last_backup") || "0");
   let activeCategory = "ALL";
   let expandedId = null;
+  let expandedTodoId = null;
   let showDoneTodos = false;
 
   const DEFAULT_TODOS = [
@@ -1290,12 +1324,17 @@
     showToast("Exported JSON backup!");
   }
 
-  function toggleBrowse() {
-    const p = document.getElementById("browsePanel");
-    const btn = document.getElementById("toggleBrowseBtn");
+  function toggleSection(panelId, btnId) {
+    const p = document.getElementById(panelId);
+    const btn = document.getElementById(btnId);
+    if (!p || !btn) return;
     const open = p.style.display === "none";
     p.style.display = open ? "block" : "none";
-    btn.textContent = open ? "Hide" : "Show";
+    btn.textContent = open ? "Hide ▴" : "Show ▾";
+  }
+
+  function toggleBrowse() {
+    toggleSection("browsePanel", "toggleBrowseBtn");
   }
 
   function clearFilters() {
@@ -1566,19 +1605,22 @@
     }
 
     return `
-      <div class="project-card ${statusClass === 'InProgress' ? 'in-progress' : ''}">
+      <div class="project-card ${statusClass === 'InProgress' ? 'in-progress' : ''}" data-drag-type="project" data-drag-id="${p.id}">
         <div class="card-summary" onclick="toggleExpand('${p.id}')">
-          <div>
-            <div class="card-title">${p.title}</div>
-            <div class="card-meta">
-              <span class="badge ${statusClass}">${p.status}</span>
-              <span>${p.category}</span>
-              ${scale !== 1 ? `<span style="color:var(--accent);font-weight:700;">• ${scale}x</span>` : ""}
-              ${p.estCost ? `<span>• ${p.estCost}</span>` : ""}
-              ${p.estTime ? `<span>• ${p.estTime}</span>` : ""}
+          <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
+            <span class="drag-handle" title="Touch & drag to reorder project" onclick="event.stopPropagation()" onpointerdown="startTouchDrag(event, 'project', '${p.id}')">⠿</span>
+            <div style="min-width:0;">
+              <div class="card-title">${p.title}</div>
+              <div class="card-meta">
+                <span class="badge ${statusClass}">${p.status}</span>
+                <span>${p.category}</span>
+                ${scale !== 1 ? `<span style="color:var(--accent);font-weight:700;">• ${scale}x</span>` : ""}
+                ${p.estCost ? `<span>• ${p.estCost}</span>` : ""}
+                ${p.estTime ? `<span>• ${p.estTime}</span>` : ""}
+              </div>
             </div>
           </div>
-          <span style="color:var(--muted); font-size:1.1rem;">${isOpen ? "▴" : "▾"}</span>
+          <span style="color:var(--muted); font-size:1.1rem; flex-shrink:0;">${isOpen ? "▴" : "▾"}</span>
         </div>
         ${bodyHTML}
       </div>
@@ -1825,6 +1867,136 @@
       return;
     }
     await importRawInput(raw);
+  }
+
+  async function importFromUrlInput() {
+    const inp = document.getElementById("importUrlInput");
+    const val = (inp?.value || "").trim();
+    if (!val) {
+      showToast("Paste a YouTube or guide URL first.");
+      return;
+    }
+    await importRawInput(val);
+    inp.value = "";
+  }
+
+  let speechRec = null;
+  function toggleVoiceDictation() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      showToast("Voice API not supported in this browser — tap inside the box and use your keyboard mic!");
+      document.getElementById("voiceTextInput")?.focus();
+      return;
+    }
+    const btn = document.getElementById("voiceDictateBtn");
+    const box = document.getElementById("voiceTextInput");
+    if (speechRec) {
+      speechRec.stop();
+      speechRec = null;
+      btn.textContent = "🎙️ Speak";
+      return;
+    }
+    speechRec = new SpeechRecognition();
+    speechRec.continuous = true;
+    speechRec.interimResults = true;
+    speechRec.lang = "en-US";
+    const baseText = box.value ? box.value.trim() + " " : "";
+    speechRec.onresult = (ev) => {
+      let transcript = "";
+      for (let i = 0; i < ev.results.length; i++) {
+        transcript += ev.results[i][0].transcript;
+      }
+      box.value = baseText + transcript;
+    };
+    speechRec.onerror = () => {
+      speechRec = null;
+      btn.textContent = "🎙️ Speak";
+      showToast("Mic stopped — check browser microphone permission.");
+    };
+    speechRec.onend = () => {
+      speechRec = null;
+      btn.textContent = "🎙️ Speak";
+    };
+    speechRec.start();
+    btn.textContent = "⏹ Stop";
+    showToast("Listening... speak your tools, materials & steps!");
+  }
+
+  function parseUnstructuredBuildText(raw) {
+    const lines = raw.split(/\n|(?<=\.)\s+/).map(s => s.trim()).filter(Boolean);
+    const title = lines[0] ? lines[0].replace(/^(project|build|title)\s*:\s*/i, "").slice(0, 80) : "Voice / Text Build";
+    const toolKeywords = /\b(saw|drill|driver|hammer|wrench|pliers|level|sander|grinder|brush|roller|sprayer|tape measure|stud finder|torch|multimeter|crimper|shovel|tamper|cutter|knife|ppe|gloves|glasses|respirator)\b/i;
+    const matKeywords = /^(\d+(?:\.\d+)?)\s*(pcs?|pieces?|boards?|boxes?|bags?|gal|gallons?|qt|quarts?|rolls?|ft|feet|in|inches?|yards?|sets?|kits?|cans?|bottles?|strings?|pots?|slabs?|pairs?|lots?)\b\s*(?:of\s+)?(.+)/i;
+    const altMatKeywords = /\b(screws?|nails?|lags?|bolts?|pvc|pipe|lumber|2x4|2x6|4x4|plywood|birch|cedar|paint|primer|stain|sealer|silicone|glue|adhesive|gravel|mulch|concrete|wire|romex|pixels?|ws2811|fuse|liner|pump|hinges?|pulls?|faucet|sink|mirror|sconces?|sails?|turnbuckles?|xylene|degreaser|etcher)\b/i;
+
+    const tools = [];
+    const materials = [];
+    const steps = [];
+
+    lines.slice(1).forEach(line => {
+      const clean = line.replace(/^[-*•\d.)\s]+/, "").trim();
+      if (!clean) return;
+      const mMatch = clean.match(matKeywords);
+      if (mMatch) {
+        materials.push(`${mMatch[1]} | ${mMatch[2]} | ${mMatch[3]}`);
+      } else if (toolKeywords.test(clean) && clean.length < 75 && !/^(cut|drill|sand|paint|install|mount|attach|measure|dig|pour|apply|mix|wire)\b/i.test(clean)) {
+        tools.push(clean);
+      } else if (altMatKeywords.test(clean) && clean.length < 75 && !/^(cut|drill|sand|paint|install|mount|attach|measure|dig|pour|apply|mix|wire)\b/i.test(clean)) {
+        materials.push(`1 | pc | ${clean}`);
+      } else {
+        steps.push(clean);
+      }
+    });
+
+    return {
+      title,
+      tools: tools.length ? tools : ["Basic hand tools & PPE"],
+      materials: materials.length ? materials : ["1 | lot | Project supplies (verify quantities)"],
+      steps: steps.length ? steps : lines.slice(1)
+    };
+  }
+
+  async function extractFromVoiceOrText() {
+    const raw = (document.getElementById("voiceTextInput")?.value || "").trim();
+    if (!raw) {
+      showToast("Speak or paste your project notes first.");
+      return;
+    }
+    showToast("Gathering materials, tools & steps...");
+    try {
+      const res = await fetch(`${workerUrl}/import`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input: raw, categories: CATEGORIES })
+      });
+      const data = await res.json();
+      if (res.ok && !data.error && data.title) {
+        const newProj = applyGarageStockMatch({
+          id: `proj_${Date.now()}`,
+          status: "Planned",
+          scale: 1,
+          notes: "",
+          ...data
+        });
+        projects.unshift(newProj);
+        saveState();
+        renderCategories();
+        renderProjects();
+        document.getElementById("voiceTextInput").value = "";
+        showToast(`Created: ${data.title}`);
+        return;
+      }
+    } catch (_) {}
+
+    // Local smart fallback so voice/text notes always work offline or when brief
+    const parsed = parseUnstructuredBuildText(raw);
+    openManualModal();
+    document.getElementById("mTitle").value = parsed.title;
+    document.getElementById("mTools").value = parsed.tools.join("\n");
+    document.getElementById("mMaterials").value = parsed.materials.join("\n");
+    document.getElementById("mSteps").value = parsed.steps.join("\n");
+    document.getElementById("mNotes").value = `Captured from notes:\n${raw}`;
+    showToast("Extracted tools, materials & steps — review and tap Save Project!");
   }
 
   function populateCategorySelect(selected) {
@@ -2075,13 +2247,8 @@
     showToast(`Priority set to ${next.toUpperCase()}`);
   }
 
-  function moveTodo(id, dir) {
-    const idx = todos.findIndex(x => x.id === id);
-    const target = idx + dir;
-    if (idx < 0 || target < 0 || target >= todos.length) return;
-    const [item] = todos.splice(idx, 1);
-    todos.splice(target, 0, item);
-    saveTodos();
+  function toggleTodoExpand(id) {
+    expandedTodoId = expandedTodoId === id ? null : id;
     renderTodos();
   }
 
@@ -2222,45 +2389,51 @@
     }
 
     const prioLabels = { high: "🔴 HIGH", normal: "🟡 NORMAL", low: "⚪ LOW" };
-    list.innerHTML = visible.map(t => `
-      <div class="todo-item prio-${t.priority} ${t.done ? 'done-item' : ''}">
+    list.innerHTML = visible.map(t => {
+      const isTodoOpen = expandedTodoId === t.id;
+      return `
+      <div class="todo-item prio-${t.priority} ${t.done ? 'done-item' : ''}" data-drag-type="todo" data-drag-id="${t.id}">
         <div class="todo-top">
+          <span class="drag-handle" title="Touch & drag to reorder task" onpointerdown="startTouchDrag(event, 'todo', '${t.id}')">⠿</span>
           <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodoDone('${t.id}')" />
-          <div class="todo-text" style="${t.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${t.text}</div>
+          <div class="todo-text" onclick="toggleTodoExpand('${t.id}')" style="${t.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${t.text}</div>
+          <button class="todo-expand-btn" onclick="toggleTodoExpand('${t.id}')" title="Show/Hide Details">${isTodoOpen ? "▴" : "▾"}</button>
         </div>
-        <div class="todo-meta">
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <button class="prio-pill ${t.priority}" title="Tap to shift priority" onclick="cycleTodoPriority('${t.id}')">${prioLabels[t.priority] || "🟡 NORMAL"}</button>
-            <span style="font-size:0.74rem; color:var(--muted);">${t.category}</span>
-            ${t.remindAt ? `<span style="font-size:0.72rem; color:var(--accent);">⏰ ${t.remindAt}</span>` : ""}
-          </div>
-          <div class="todo-actions">
-            <label class="icon-btn" style="border:1px solid var(--border); border-radius:8px; cursor:pointer; font-weight:600;" title="Attach Photo">
-              📷
-              <input type="file" accept="image/*" multiple style="display:none;" onchange="handleTodoPhotoUpload('${t.id}', this.files)" />
-            </label>
-            <button class="icon-btn" title="Ask Gemini & Attach Answer" onclick="openGeminiModal('todo', '${t.id}')">✨</button>
-            <button class="icon-btn" title="Move Up" onclick="moveTodo('${t.id}', -1)">▲</button>
-            <button class="icon-btn" title="Move Down" onclick="moveTodo('${t.id}', 1)">▼</button>
-            <button class="icon-btn" title="Set App Reminder" onclick="setTodoReminder('${t.id}')">⏰</button>
-            <button class="icon-btn" title="Send to Phone Calendar (.ics)" onclick="exportTodoIcs('${t.id}')">📅</button>
-            <button class="icon-btn" title="Promote to Full Project Card" onclick="promoteTodoToProject('${t.id}')">🔨</button>
-            <button class="icon-btn" style="color:var(--red);" title="Delete" onclick="deleteTodoItem('${t.id}')">✕</button>
-          </div>
-        </div>
-        ${(t.photos || []).length ? `
-          <div class="todo-photo-strip">
-            ${(t.photos || []).map((ph, pIdx) => `
-              <div class="todo-photo-thumb">
-                <img src="${ph.dataUrl}" alt="Task photo" onclick="openPhotoViewer('${ph.dataUrl}')" />
-                <button class="photo-del" style="padding:1px 4px; font-size:0.65rem;" onclick="deleteTodoPhoto('${t.id}', ${pIdx})">✕</button>
+        ${isTodoOpen ? `
+          <div class="todo-dropdown">
+            <div class="todo-meta">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button class="prio-pill ${t.priority}" title="Tap to shift priority" onclick="cycleTodoPriority('${t.id}')">${prioLabels[t.priority] || "🟡 NORMAL"}</button>
+                <span style="font-size:0.78rem; color:var(--muted);">${t.category}</span>
+                ${t.remindAt ? `<span style="font-size:0.75rem; color:var(--accent);">⏰ ${t.remindAt}</span>` : ""}
               </div>
-            `).join("")}
+              <div class="todo-actions">
+                <label class="icon-btn" style="border:1px solid var(--border); border-radius:8px; cursor:pointer; font-weight:600;" title="Attach Photo">
+                  📷
+                  <input type="file" accept="image/*" multiple style="display:none;" onchange="handleTodoPhotoUpload('${t.id}', this.files)" />
+                </label>
+                <button class="icon-btn" title="Ask Gemini & Attach Answer" onclick="openGeminiModal('todo', '${t.id}')">✨</button>
+                <button class="icon-btn" title="Set App Reminder" onclick="setTodoReminder('${t.id}')">⏰</button>
+                <button class="icon-btn" title="Send to Phone Calendar (.ics)" onclick="exportTodoIcs('${t.id}')">📅</button>
+                <button class="icon-btn" title="Promote to Full Project Card" onclick="promoteTodoToProject('${t.id}')">🔨</button>
+                <button class="icon-btn" style="color:var(--red);" title="Delete" onclick="deleteTodoItem('${t.id}')">✕</button>
+              </div>
+            </div>
+            ${(t.photos || []).length ? `
+              <div class="todo-photo-strip" style="padding-left:4px;">
+                ${(t.photos || []).map((ph, pIdx) => `
+                  <div class="todo-photo-thumb">
+                    <img src="${ph.dataUrl}" alt="Task photo" onclick="openPhotoViewer('${ph.dataUrl}')" />
+                    <button class="photo-del" style="padding:1px 4px; font-size:0.65rem;" onclick="deleteTodoPhoto('${t.id}', ${pIdx})">✕</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+            ${t.aiNotes ? `<div style="font-size:0.82rem; color:#e9d5ff; white-space:pre-line; background:rgba(168,85,247,0.08); padding:8px 10px; border-radius:6px;">${t.aiNotes}</div>` : ""}
           </div>
         ` : ""}
-        ${t.aiNotes ? `<div style="padding-left:29px; font-size:0.78rem; color:#e9d5ff; white-space:pre-line; background:rgba(168,85,247,0.08); padding:6px 10px; border-radius:6px; margin-left:29px;">${t.aiNotes}</div>` : ""}
       </div>
-    `).join("");
+    `}).join("");
   }
 
   // Compress uploaded photos via HTML5 Canvas so localStorage stays fast and well under 5MB quota
@@ -2464,6 +2637,100 @@
     });
     if (changed) saveTodos();
   }, 15000);
+
+  // Touch & Pointer Drag-and-Drop Reordering for both Projects and To-Dos
+  let dragState = null;
+
+  function startTouchDrag(e, type, id) {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const selector = `[data-drag-type="${type}"][data-drag-id="${id}"]`;
+    const sourceEl = document.querySelector(selector);
+    if (!sourceEl) return;
+
+    sourceEl.classList.add("dragging");
+    dragState = { type, id, targetId: null, insertAfter: false };
+
+    const onMove = (ev) => {
+      if (!dragState) return;
+      const clientY = ev.clientY ?? (ev.touches && ev.touches[0]?.clientY);
+      if (clientY == null) return;
+
+      if (clientY < 80) window.scrollBy(0, -10);
+      else if (clientY > window.innerHeight - 80) window.scrollBy(0, 10);
+
+      document.querySelectorAll(".drag-over-above, .drag-over-below").forEach(el => {
+        el.classList.remove("drag-over-above", "drag-over-below");
+      });
+
+      const candidates = Array.from(document.querySelectorAll(`[data-drag-type="${type}"]`))
+        .filter(el => el.getAttribute("data-drag-id") !== id);
+
+      let closest = null;
+      let closestDist = Infinity;
+      let after = false;
+
+      candidates.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        const dist = Math.abs(clientY - midY);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closest = el;
+          after = clientY > midY;
+        }
+      });
+
+      if (closest) {
+        dragState.targetId = closest.getAttribute("data-drag-id");
+        dragState.insertAfter = after;
+        closest.classList.add(after ? "drag-over-below" : "drag-over-above");
+      } else {
+        dragState.targetId = null;
+      }
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+
+      document.querySelectorAll(".dragging, .drag-over-above, .drag-over-below").forEach(el => {
+        el.classList.remove("dragging", "drag-over-above", "drag-over-below");
+      });
+
+      if (dragState && dragState.targetId && dragState.targetId !== dragState.id) {
+        const list = dragState.type === "project" ? projects : todos;
+        const fromIdx = list.findIndex(x => x.id === dragState.id);
+        if (fromIdx >= 0) {
+          const [moved] = list.splice(fromIdx, 1);
+          let toIdx = list.findIndex(x => x.id === dragState.targetId);
+          if (toIdx >= 0) {
+            if (dragState.insertAfter) toIdx += 1;
+            list.splice(toIdx, 0, moved);
+          } else {
+            list.splice(fromIdx, 0, moved);
+          }
+          if (dragState.type === "project") {
+            saveState();
+            renderProjects();
+            showToast("Project order updated!");
+          } else {
+            saveTodos();
+            renderTodos();
+            showToast("To-Do order updated!");
+          }
+        }
+      }
+      dragState = null;
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }
 
   // Initial render on load
   renderCategories();
