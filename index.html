@@ -670,119 +670,7 @@
       status: "In Progress",
       estCost: "$735–$1,010+",
       estTime: "2 Weekends",
-      scale: 1,
-      sourceUrl: "",
-      referenceMedia: [
-        { label: "36\" Vanity & Quartz Top", searchQuery: "36 inch freestanding single sink bathroom vanity white quartz top" },
-        { label: "18\"x24\" Recessed Med Cabinet", searchQuery: "18x24 recessed medicine cabinet with mirror" },
-        { label: "30\"-34\" Black Bath Vanity Light", searchQuery: "32 inch matte black bathroom vanity light over mirror" },
-        { label: "12x24 Matte Porcelain Tile", searchQuery: "12x24 matte porcelain bathroom floor tile" }
-      ],
-      tools: [
-        "Stud finder & pencil", "4-ft & 2-ft levels", "Oscillating multi-tool / drywall saw",
-        "Cordless drill/driver & bits", "PEX crimper / SharkBite deburr tool", "Adjustable wrench & channel locks",
-        "Notched trowel, grout float & sponge", "Caulk gun & utility knife"
-      ],
-      materials: [
-        { id: "v_m1", qty: 1, unit: "unit", name: "36\"–40\" Freestanding Single-Sink Vanity w/ Quartz Top", specs: "Check depth <= 21.5\" so entry door clears swing", owned: false },
-        { id: "v_m2", qty: 1, unit: "unit", name: "Single-Hole or 4\" Centerset Vanity Faucet + Pop-Up Drain", specs: "Match finish to vanity light & hardware", owned: false },
-        { id: "v_m3", qty: 1, unit: "unit", name: "18\"x24\" or 20\"x26\" Recessed Medicine Cabinet", specs: "Verify 3.5\" wall cavity depth & no vent stack in center bay", owned: false },
-        { id: "v_m4", qty: 1, unit: "unit", name: "30\"–34\" Vanity Light Fixture (Damp-Rated)", specs: "2700K–3000K warm LED bulbs", owned: false },
-        { id: "v_m5", qty: 2, unit: "pcs", name: "1/4-Turn Angle Stop Valves + Braided Supply Lines", specs: "1/2\" inlet x 3/8\" compression outlet", owned: false },
-        { id: "v_m6", qty: 1, unit: "kit", name: "1-1/2\" PVC P-Trap Kit + Plumber's Putty / Silicone", specs: "100% clear/white bath silicone for backsplash", owned: false },
-        { id: "v_m7", qty: 35, unit: "sq ft", name: "12x24 Matte Porcelain Floor Tile + Thinset & Grout", specs: "Include 15% overage + 1/4\" cement backerboard", owned: false },
-        { id: "v_m8", qty: 1, unit: "gal", name: "Bath & Spa Satin Paint + Primer", specs: "Moisture/mildew-resistant finish", owned: false }
-      ],
-      phases: [
-        {
-          name: "Phase 1: Rough-In Check, Demo & Wall Prep",
-          steps: [
-            "Measure exact alcove width, depth, door swing clearance, and existing drain/supply centerline heights.",
-            "Shut off water stops, disconnect P-trap and supply lines, and remove old vanity, mirror, and light.",
-            "Scan stud bay above sink for plumbing vents or wiring before cutting rough opening for recessed medicine cabinet; frame top/bottom headers.",
-            "Inspect subfloor and drywall; patch backerboard/drywall, prime, and paint walls before setting heavy fixtures."
-          ]
-        },
-        {
-          name: "Phase 2: Flooring, Vanity & Plumbing Hookup",
-          steps: [
-            "Install cement backerboard and lay 12x24 porcelain tile (or LVP) cleanly under vanity footprint; grout and seal.",
-            "Set vanity cabinet into alcove, shim level front-to-back and side-to-side, and anchor into wall studs with #10 cabinet screws.",
-            "Mount faucet and drain assembly onto quartz top before setting top; apply 100% silicone bead to cabinet rim and set countertop + backsplash.",
-            "Install new 1/4-turn stops, braided supply lines, and P-trap; turn water on and leak-test under pressure for 10 minutes."
-          ]
-        },
-        {
-          name: "Phase 3: Recessed Medicine Cabinet, Lighting & Trim",
-          steps: [
-            "Slide recessed medicine cabinet into framed wall opening, check plumb with 2-ft level, and fasten through side flanges.",
-            "Mount and wire vanity light fixture centered over mirror/sink (confirm GFCI circuit protection); install door, shelves, and silicone perimeter."
-          ]
-        }
-      ],
-      notes: "Alcove fit critical: measure narrowest drywall-to-drywall point at floor, 34\" counter height, and 72\" mirror height before ordering vanity."
-    }
-  ];
-
-  // State Management
-  let workerUrl = localStorage.getItem("jeff_project_box_worker_url") || DEFAULT_WORKER_URL;
-  let garageStock = JSON.parse(localStorage.getItem("jeff_project_box_garage_stock") || "null") || DEFAULT_GARAGE_STOCK;
-  let projects = JSON.parse(localStorage.getItem("jeff_project_box_data_v1") || "null") || DEFAULT_PROJECTS;
-  let lastBackupTs = Number(localStorage.getItem("jeff_project_box_last_backup") || "0");
-  let activeCategory = "ALL";
-  let expandedId = null;
-  let expandedTodoId = null;
-  let checkedArchiveIds = new Set();
-
-  // Pond Specs State
-  let pondSpecs = JSON.parse(localStorage.getItem("jeff_project_box_pond_specs_v1") || "null") || {
-    gallons: "",
-    pump: "",
-    filter: "",
-    liner: "",
-    desc: "",
-    photo: ""
-  };
-  function savePondSpecsState() {
-    localStorage.setItem("jeff_project_box_pond_specs_v1", JSON.stringify(pondSpecs));
-  }
-
-  // Fish Inventory State
-  let fishInventory = JSON.parse(localStorage.getItem("jeff_project_box_fish_v1") || "null") || [];
-  function saveFishInventory() {
-    localStorage.setItem("jeff_project_box_fish_v1", JSON.stringify(fishInventory));
-  }
-
-  // Theme Toggle
-  function applyTheme(theme) {
-    const isLight = theme === "light";
-    document.body.classList.toggle("light-theme", isLight);
-    const btn = document.getElementById("themeToggleBtn");
-    if (btn) btn.textContent = isLight ? "🌙 Black" : "☀️ Light";
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", isLight ? "#ffffff" : "#000000");
-  }
-  function toggleTheme() {
-    const next = document.body.classList.contains("light-theme") ? "black" : "light";
-    localStorage.setItem("jeff_project_box_theme", next);
-    applyTheme(next);
-  }
-  applyTheme(localStorage.getItem("jeff_project_box_theme") || "black");
-
-  // Yard Plants State
-  const DEFAULT_YARD_PLANTS = [
-    { id: "pl_01", name: "5x Red Drift® Roses (Rosa 'Meigalpio')", location: "South-Facing Front Porch Bed (11.5 x 4 ft)", water: "Deep soak 1–2x/wk first summer; drought-tolerant once established", care: "Full sun; cut back hard to ~6 in. high once annually in early spring; keep mulch 2–3 in. off crowns.", photo: "" },
-    { id: "pl_02", name: "Indoor Mixed Succulent Log Planter", location: "Indoors (~68°F bright indirect light)", water: "XLUX Probe Rule: ONLY water when dial reads 1 (Red/Bone Dry) at 3/4 depth (~every 3–4 wks)", care: "Firestick Cactus, Paddle Plant, Climbing Aloe, Echeveria/Sedum & Elephant Bush; drain inner liner completely.", photo: "" },
-    { id: "pl_03", name: "Hydrangea (Transplanted)", location: "Yard Foundation / Shade-Part Sun Border", water: "Consistent deep moisture during warm summer afternoons", care: "Mulch root zone 2–3 in.; prune dead wood in late winter/early spring.", photo: "" },
-    { id: "pl_04", name: "Arborvitae Privacy Hedge", location: "Perimeter Fence Line", water: "Deep root watering during July–Sept dry spells", care: "Annual light shearing to maintain shape; check drip/sprinkler coverage.", photo: "" },
-    { id: "pl_05", name: "Shade Ferns & Spring Bulbs", location: "Shaded Garden Beds & Borders", water: "Keep soil evenly moist for ferns; let bulb foliage die back naturally", care: "Top-dress around ferns with dark bark mulch; fertilize bulbs in early spring.", photo: "" }
-  ];
-  let yardPlants = JSON.parse(localStorage.getItem("jeff_project_box_plants_v1") || "null") || DEFAULT_YARD_PLANTS;
-  function saveYardPlants() {
-    localStorage.setItem("jeff_project_box_plants_v1", JSON.stringify(yardPlants));
-  }
-
-  // To-Do State — ALL reset to "none" (no priority color until chosen by user)
+  // To-Do State — ALL 45 active items reset to "none" (no priority color until chosen by user)
   const DEFAULT_TODOS = [
     { id: "td_01", text: "Transfer home title to trust", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
     { id: "td_02", text: "Sliding door wheels", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
@@ -793,10 +681,122 @@
     { id: "td_07", text: "Hire to inspect under house", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
     { id: "td_08", text: "New wood front door", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
     { id: "td_09", text: "Rock wall", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
-    { id: "td_10", text: "New Fire place insert and remote control.", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" }
+    { id: "td_10", text: "New Fire place insert and remote control.", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
+    { id: "td_11", text: "Replace window", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
+    { id: "td_12", text: "Remodel bathrooms", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
+    { id: "td_13", text: "Remodel computer room (bonus Room)", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
+    { id: "td_14", text: "Buy multiple plugs to put in above garbage can", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
+    { id: "td_15", text: "Buy light for over freezer", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
+    { id: "td_16", text: "Paint garage", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
+    { id: "td_17", text: "Remove fountain in entry", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
+    { id: "td_18", text: "Figure garage floor options", category: "Concrete & Foundations", priority: "none", done: false, remindAt: "" },
+    { id: "td_19", text: "Measure back patio for triangle sails", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
+    { id: "td_20", text: "Patio ideas with wind sails", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
+    { id: "td_21", text: "Fence privacy ideas", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
+    { id: "td_22", text: "Set up pond camera", category: "Lawn & Ponds", priority: "none", done: false, remindAt: "" },
+    { id: "td_23", text: "Clean upper basin of waterfall", category: "Lawn & Ponds", priority: "none", done: false, remindAt: "" },
+    { id: "td_24", text: "Add lights to props in garage", category: "Halloween & Props", priority: "none", done: false, remindAt: "" },
+    { id: "td_25", text: "Update Kulp controller", category: "xLights & Show", priority: "none", done: false, remindAt: "" },
+    { id: "td_26", text: "Plan light show mid July 2026", category: "xLights & Show", priority: "none", done: false, remindAt: "" },
+    { id: "td_27", text: "Figure out volume of all songs in xlights", category: "xLights & Show", priority: "none", done: false, remindAt: "" },
+    { id: "td_28", text: "Move TV in bedroom", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
+    { id: "td_29", text: "Patch outlets in family room", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
+    { id: "td_30", text: "Change out receptacles and switches", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
+    { id: "td_31", text: "Pressure wash driveway and back patio", category: "Concrete & Foundations", priority: "none", done: false, remindAt: "" },
+    { id: "td_32", text: "Fix shed rotten wood and add receptacle", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
+    { id: "td_33", text: "Fix yard lights", category: "Lawn & Ponds", priority: "none", done: false, remindAt: "" },
+    { id: "td_34", text: "Seal Driveway", category: "Concrete & Foundations", priority: "none", done: false, remindAt: "" },
+    { id: "td_35", text: "Fix knot holes in fence", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
+    { id: "td_36", text: "Fix fire pit so flame comes through fire glass", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
+    { id: "td_37", text: "Stain fence", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
+    { id: "td_38", text: "Check insurance rates", category: "Crafts & Quick Fixes", priority: "none", done: false, remindAt: "" },
+    { id: "td_39", text: "Shop for entryway light fixture", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
+    { id: "td_40", text: "Find chair for bonus room", category: "Crafts & Quick Fixes", priority: "none", done: false, remindAt: "" },
+    { id: "td_41", text: "List all stuff in garage on eBay", category: "Crafts & Quick Fixes", priority: "none", done: false, remindAt: "" },
+    { id: "td_42", text: "Family Pictures for garage", category: "Crafts & Quick Fixes", priority: "none", done: false, remindAt: "" },
+    { id: "td_43", text: "Pimp kayak", category: "Crafts & Quick Fixes", priority: "none", done: false, remindAt: "" },
+    { id: "td_44", text: "Paint arbor", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
+    { id: "td_45", text: "Bike tune up", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" }
   ];
 
+  const ARCHIVED_KEEP_ITEMS = [
+    "Get a will", "Figure out spinner in toy room", "Cancel Will and trust auto pay",
+    "Refund for eye doctor and CVS pharmacy", "Fix floor gaps on laminate floor",
+    "Recycle Milwaukee batteries", "Door seals front/garage",
+    "Put vent blockers for under crawl space for winter", "Wash inside kitchen windows",
+    "Set rat traps", "Wash windows", "Spread dark mulch around fern",
+    "New lights in garage", "Transplant hydrangea",
+    "Global Entry appointment (U.S. Customs and Border Protection, 8337 NE Alderwood Rd, Portland, OR 97220)",
+    "Clean roof for moss", "Pull roots out from Nandina in front yard", "Paint front gutter",
+    "Organize totes in garage and sheds", "Fix back sliding door", "Call T-Mobile",
+    "Fix camera on roof", "Fix front gutter and clean", "Leave review for Diego",
+    "Trim arborvitaes", "Cut down weeping norway and two shrubs", "Fix cameras",
+    "Call dentist about pain in tooth", "Call doctor about rash", "Call travel agent",
+    "Change island and garage receptacle", "Health insurance payment starting June 1st 2026",
+    "Milwaukee battery fix", "Battery fix", "Clean light bulbs on patio",
+    "Clean up fishing rods", "Replace led bulbs in bathrooms",
+    "New battery for remote back patio", "Taxes", "Shingles vaccine",
+    "Cancel NFL app and RedZone", "Plant bulbs", "Wire cord into panel",
+    "Replace handle grip on hose reel", "Clean gutters", "Passport", "Detail cars",
+    "Plug up back patio roof from squirrels", "Fix porch lights",
+    "Sign into Apple TV with T-Mobile", "Redo wifi for best results",
+    "Add more money to distribution from district 9 for Kim's paycheck",
+    "Check under house to keep rats out", "Dirt and grass seed for front and backyard",
+    "Seal back patio", "Spray Splurge Power", "Add sand to bricks in front",
+    "Restore fire pit", "Paint little fire pits", "Replace tree on front porch",
+    "Call Harrison about self payment", "Dr. Appointment and colonoscopy", "Fix sprinklers",
+    "Tall sticks for pond net", "River branches for waterfall", "Add plants to pots",
+    "Blood work at Vancouver clinic", "Lay bark", "Clean dryer vent and replace basket",
+    "Sign sheets for roll over", "Ink for printer", "Fix light switch",
+    "Fertilizer for grass", "Fix door knob", "Seeds for grass in water",
+    "Light bulb by closet", "Fix heater and truck", "New light bulb for fridge",
+    "Get rid of Christmas tree", "Bring mattresses to garage",
+    "Call Harrison about health insurance", "Organize under sinks",
+    "Polish quartz countertop", "Clean stove top", "Renew electrical licenses",
+    "Call District 9 and Edison for direct deposit", "Call about switching home insurance",
+    "Xlights project and garage matrix", "Transfer BreAna's title", "Ceiling fan",
+    "Plant arborvitaes", "Motion light switch and photo cell for garage", "Fix sprinkler",
+    "Paint chairs", "Build shed", "Email Drew", "Call home insurance",
+    "Window screens", "Clean porch lights", "Fix front and kitchen speaker",
+    "Reseed yard", "Clean pond", "Smoke detectors", "Fan for master bedroom",
+    "New faucet", "Glue floor in loose areas", "Fix pond pump"
+  ].map((text, idx) => ({
+    id: `arch_keep_${idx + 1}`,
+    text,
+    category: "Crafts & Quick Fixes",
+    priority: "none",
+    done: true,
+    archivedAt: "Keep Import"
+  }));
+
   let todos = JSON.parse(localStorage.getItem("jeff_project_box_todos_v1") || "null") || DEFAULT_TODOS;
+
+  // One-time merge: restore missing td_01..td_45 & archived Keep items even if localStorage only had 10
+  (function syncKeepArchiveAndDefaults() {
+    const existingIds = new Set(todos.map(t => t.id));
+    let changed = false;
+    if (!localStorage.getItem("jeff_project_box_restore_45_v1")) {
+      DEFAULT_TODOS.forEach(item => {
+        if (!existingIds.has(item.id)) {
+          todos.push({ ...item });
+          existingIds.add(item.id);
+          changed = true;
+        }
+      });
+      localStorage.setItem("jeff_project_box_restore_45_v1", "1");
+    }
+    if (!localStorage.getItem("jeff_project_box_keep_archive_seeded")) {
+      ARCHIVED_KEEP_ITEMS.forEach(item => {
+        if (!existingIds.has(item.id)) {
+          todos.push(item);
+          existingIds.add(item.id);
+          changed = true;
+        }
+      });
+      localStorage.setItem("jeff_project_box_keep_archive_seeded", "1");
+    }
+    if (changed) localStorage.setItem("jeff_project_box_todos_v1", JSON.stringify(todos));
+  })();
 
   // One-time migration: reset all existing To-Do items to "none" (no priority color)
   (function resetPriorityColorsOnce() {
