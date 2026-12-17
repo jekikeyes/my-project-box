@@ -670,6 +670,63 @@
       status: "In Progress",
       estCost: "$735–$1,010+",
       estTime: "2 Weekends",
+      scale: 1,
+      sourceUrl: "",
+      tools: [
+        "120/220/320 grit sandpaper & sanding block",
+        "4-in. mohair mini-roller & high-density foam roller",
+        "35mm concealed cup hinge boring jig & drill/driver",
+        "Non-contact voltage tester, basin wrench & utility knife"
+      ],
+      materials: [
+        { qty: 7, unit: "pcs", name: "Unfinished paint-grade maple Shaker doors/drawer fronts", specs: "pre-bored 35mm", owned: false },
+        { qty: 3, unit: "pairs", name: "35mm soft-close concealed European cup hinges", specs: "", owned: false },
+        { qty: 1, unit: "qt", name: "INSL-X Stix waterborne bonding primer", specs: "", owned: false }
+      ],
+      phases: [
+        {
+          name: "Phase 1: Measure, Source & Safe Demo",
+          steps: [
+            "Pull 3 wall-to-wall alcove widths, box depth, sink centerline, and 7 front opening sizes.",
+            "Shut off bathroom circuit at main breaker and close under-sink angle stops."
+          ]
+        }
+      ],
+      notes: "Immediate next step: Measure 3 wall-to-wall alcove widths (back, front, 4 in. above deck)."
+    }
+  ];
+
+  // Restore core app state variables safely from localStorage
+  let workerUrl = localStorage.getItem("jeff_project_box_worker_url") || DEFAULT_WORKER_URL;
+  let garageStock = JSON.parse(localStorage.getItem("jeff_project_box_garage_stock") || "null") || DEFAULT_GARAGE_STOCK;
+  let projects = JSON.parse(localStorage.getItem("jeff_project_box_data_v1") || "null") || DEFAULT_PROJECTS;
+  let yardPlants = JSON.parse(localStorage.getItem("jeff_project_box_yard_plants_v1") || "null") || [];
+  let pondSpecs = JSON.parse(localStorage.getItem("jeff_project_box_pond_specs_v1") || "null") || { gallons: "", pump: "", filter: "", liner: "", desc: "", photo: "" };
+  let fishInventory = JSON.parse(localStorage.getItem("jeff_project_box_fish_v1") || "null") || [];
+  let lastBackupTs = Number(localStorage.getItem("jeff_project_box_last_backup") || 0);
+
+  let activeCategory = "ALL";
+  let expandedId = null;
+  let expandedTodoId = null;
+  let checkedArchiveIds = new Set();
+
+  function saveYardPlants() { localStorage.setItem("jeff_project_box_yard_plants_v1", JSON.stringify(yardPlants)); }
+  function savePondSpecsState() { localStorage.setItem("jeff_project_box_pond_specs_v1", JSON.stringify(pondSpecs)); }
+  function saveFishInventory() { localStorage.setItem("jeff_project_box_fish_v1", JSON.stringify(fishInventory)); }
+
+  function toggleTheme() {
+    document.body.classList.toggle("light-theme");
+    const isLight = document.body.classList.contains("light-theme");
+    localStorage.setItem("jeff_project_box_theme", isLight ? "light" : "dark");
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn) btn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
+  }
+  if (localStorage.getItem("jeff_project_box_theme") === "light") {
+    document.body.classList.add("light-theme");
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn) btn.textContent = "🌙 Dark";
+  }
+
   // To-Do State — ALL 45 active items reset to "none" (no priority color until chosen by user)
   const DEFAULT_TODOS = [
     { id: "td_01", text: "Transfer home title to trust", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
