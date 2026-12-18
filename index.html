@@ -55,7 +55,12 @@
     .sub-tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 8px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; justify-content: center; }
     .sub-tab.active { background: var(--surface-alt); color: var(--accent); border-color: var(--accent); }
 
-    /* Outline-only checkboxes (no solid white fill) */
+    /* Seasonal 4-Tab Bar */
+    .season-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .season-tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 7px 4px; border-radius: 8px; font-weight: 700; font-size: 0.76rem; cursor: pointer; justify-content: center; text-align: center; }
+    .season-tab.active { background: rgba(56,189,248,0.16); color: var(--accent); border-color: var(--accent); }
+
+    /* Outline-only checkboxes */
     input[type="checkbox"].outline-check {
       appearance: none;
       -webkit-appearance: none;
@@ -91,7 +96,6 @@
     .todo-item.prio-low { border-left: 4px solid var(--accent); }
     .todo-item.done-item { opacity: 0.85; }
 
-    /* Physical live drag preview */
     .todo-item.dragging, .project-card.dragging {
       opacity: 0.96;
       box-shadow: 0 14px 34px rgba(56,189,248,0.42);
@@ -106,7 +110,7 @@
     .drag-handle:active { cursor: grabbing; color: var(--accent); background: rgba(56,189,248,0.12); }
 
     .todo-top { display: flex; align-items: center; gap: 11px; }
-    .todo-text { flex: 1; font-size: 1.22rem; font-weight: 600; line-height: 1.35; cursor: pointer; color: var(--text); letter-spacing: -0.01em; }
+    .todo-text { flex: 1; font-size: 1.16rem; font-weight: 600; line-height: 1.35; cursor: pointer; color: var(--text); letter-spacing: -0.01em; }
     .todo-expand-btn { background: transparent; border: none; color: var(--muted); font-size: 1.1rem; padding: 4px 8px; flex-shrink: 0; }
     .todo-dropdown { border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
     .todo-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding-left: 4px; }
@@ -115,6 +119,7 @@
     .prio-pill.high { background: rgba(239,68,68,0.18); color: var(--red); border-color: rgba(239,68,68,0.4); }
     .prio-pill.normal { background: rgba(245,158,11,0.18); color: var(--amber); border-color: rgba(245,158,11,0.4); }
     .prio-pill.low { background: rgba(56,189,248,0.16); color: var(--accent); border-color: rgba(56,189,248,0.4); }
+    .season-badge { font-size: 0.7rem; font-weight: 700; color: var(--accent); background: rgba(56,189,248,0.12); padding: 2px 6px; border-radius: 5px; margin-left: 4px; }
     .todo-actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     .icon-btn { padding: 5px 8px; font-size: 0.78rem; background: var(--bg); color: var(--text); }
 
@@ -166,14 +171,14 @@
     summary::-webkit-details-marker { display: none; }
     .details-content { padding: 10px 12px; border-top: 1px solid var(--border); }
 
-    .check-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 1.06rem; line-height: 1.45; gap: 8px; color: var(--text); }
+    .check-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 1.02rem; line-height: 1.45; gap: 8px; color: var(--text); }
     .check-item:last-child { border-bottom: none; }
     .check-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
     .owned-tag { font-size: 0.7rem; color: var(--green); background: rgba(34,197,94,0.14); padding: 2px 6px; border-radius: 4px; }
 
     .phase-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
     .phase-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .phase-title { font-weight: 700; font-size: 1.06rem; color: var(--accent); }
+    .phase-title { font-weight: 700; font-size: 1.04rem; color: var(--accent); }
 
     .thumb-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
     .thumb-card { min-width: 120px; max-width: 120px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; text-decoration: none; color: var(--text); flex-shrink: 0; }
@@ -187,23 +192,20 @@
     .todo-photo-thumb { position: relative; width: 56px; height: 56px; border-radius: 7px; overflow: hidden; border: 1px solid var(--border); flex-shrink: 0; }
     .todo-photo-thumb img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
     .gemini-bar { display: flex; gap: 6px; flex-wrap: wrap; background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.4); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; align-items: center; justify-content: space-between; }
-    .step-list { list-style: none; padding-left: 0; font-size: 1.06rem; line-height: 1.5; color: var(--text); }
+    .step-list { list-style: none; padding-left: 0; font-size: 1.02rem; line-height: 1.5; color: var(--text); }
     .step-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
     .step-item:last-child { border-bottom: none; }
     .step-num { font-weight: 800; color: var(--accent); min-width: 18px; }
     .step-done { text-decoration: line-through; color: var(--muted); }
-    .card-body textarea { font-size: 1.06rem; line-height: 1.5; }
-    #yardView summary { font-size: 1.02rem; }
-    #yardView input, #yardView textarea, #yardView .calc-result { font-size: 1.04rem; line-height: 1.45; }
+    .card-body textarea { font-size: 1.02rem; line-height: 1.5; }
+    #yardView summary { font-size: 1.0rem; }
+    #yardView input, #yardView textarea, #yardView .calc-result { font-size: 0.96rem; line-height: 1.45; }
 
-    .timer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.85rem; }
-    .timer-readout { font-weight: 800; color: var(--amber); font-size: 0.96rem; }
     .calc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
     .calc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
-    .calc-result { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.85rem; color: var(--green); font-weight: 700; line-height: 1.4; }
-    .spec-pill { display: block; background: var(--bg); border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px; font-size: 0.88rem; line-height: 1.4; margin: 5px 0; color: var(--text); }
+    .calc-result { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.85rem; color: var(--green); font-weight: 700; line-height: 1.45; }
+    .spec-pill { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px; font-size: 0.88rem; line-height: 1.4; margin: 5px 0; color: var(--text); }
 
-    /* Plant & Fish Inventory Cards with Thumbnail Support */
     .plant-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; border-left: 4px solid var(--green); }
     .fish-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; border-left: 4px solid var(--accent); }
     .inv-row { display: flex; gap: 11px; align-items: flex-start; }
@@ -225,10 +227,10 @@
     .maint-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
     .maint-meta { font-size: 0.78rem; color: var(--muted); }
     .maint-actions { display: flex; gap: 6px; align-items: center; }
+    .maint-filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
     .log-row { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 0.88rem; }
     .backup-warn { background: rgba(245,158,11,0.15); border: 1px solid var(--amber); color: var(--amber); padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
 
-    /* Import progress bar, tab reset bars, and clickable YouTube source link */
     .import-progress-wrap { display: none; margin-top: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
     .import-progress-text { font-size: 0.8rem; color: var(--accent); font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
     .import-progress-bar { width: 100%; height: 6px; background: var(--surface-alt); border-radius: 99px; overflow: hidden; }
@@ -295,8 +297,17 @@
             <button class="primary" onclick="addTodoItem()">➕ Add</button>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <button class="small ai-btn" onclick="openAiModal('todo', null, 'General Home / To-Do Question')">✨ Ask AI</button>
-            <button class="small primary" id="notifPermBtn" onclick="requestNotifPermission()">🔔 Enable Alerts</button>
+            <select id="newTodoSeason" style="width:auto; padding:5px 8px; font-size:0.78rem;">
+              <option value="">No Season</option>
+              <option value="Spring">🌸 Spring</option>
+              <option value="Summer">☀️ Summer</option>
+              <option value="Fall">🍂 Fall</option>
+              <option value="Winter">❄️ Winter</option>
+            </select>
+            <div style="display:flex; gap:6px;">
+              <button class="small ai-btn" onclick="openAiModal('todo', null, 'General Home / To-Do Question')">✨ Ask AI</button>
+              <button class="small primary" id="notifPermBtn" onclick="requestNotifPermission()">🔔 Enable Alerts</button>
+            </div>
           </div>
         </div>
       </div>
@@ -327,6 +338,26 @@
       </div>
     </div>
 
+    <!-- Collapsible 4 Seasonal Tabs under Filter & Priority -->
+    <div class="section-box">
+      <div class="section-header" onclick="toggleSection('seasonalTabsPanel', 'toggleSeasonalTabsBtn')">
+        <span>🗓️ Seasonal Lists (Spring · Summer · Fall · Winter)</span>
+        <button class="small" id="toggleSeasonalTabsBtn" onclick="event.stopPropagation(); toggleSection('seasonalTabsPanel', 'toggleSeasonalTabsBtn')">Show ▾</button>
+      </div>
+      <div id="seasonalTabsPanel" style="display:none; margin-top:10px;">
+        <div class="season-tabs">
+          <button class="season-tab" id="seasonBtnSpring" onclick="selectSeasonFilter('Spring')">🌸 Spring (<span id="sCountSpring">0</span>)</button>
+          <button class="season-tab" id="seasonBtnSummer" onclick="selectSeasonFilter('Summer')">☀️ Summer (<span id="sCountSummer">0</span>)</button>
+          <button class="season-tab" id="seasonBtnFall" onclick="selectSeasonFilter('Fall')">🍂 Fall (<span id="sCountFall">0</span>)</button>
+          <button class="season-tab" id="seasonBtnWinter" onclick="selectSeasonFilter('Winter')">❄️ Winter (<span id="sCountWinter">0</span>)</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; color:var(--muted);">
+          <span id="seasonFilterLabel">Showing: All Active Tasks</span>
+          <button class="small" style="padding:3px 8px;" onclick="selectSeasonFilter('ALL')">Show All</button>
+        </div>
+      </div>
+    </div>
+
     <div id="todoList"></div>
 
     <!-- Recurring Maintenance Tracker -->
@@ -336,6 +367,12 @@
         <button class="small" id="toggleMaintBtn" onclick="event.stopPropagation(); toggleSection('maintTrackerPanel', 'toggleMaintBtn')">Show ▾</button>
       </div>
       <div id="maintTrackerPanel" style="display:none; margin-top:10px;">
+        <div class="maint-filter-row">
+          <button class="small primary" id="maintFiltALL" onclick="setMaintFilter('ALL')" style="justify-content:center;">All</button>
+          <button class="small" id="maintFiltPond" onclick="setMaintFilter('Pond')" style="justify-content:center;">💧 Pond</button>
+          <button class="small" id="maintFiltYard" onclick="setMaintFilter('Yard')" style="justify-content:center;">🌿 Yard</button>
+          <button class="small" id="maintFiltHouse" onclick="setMaintFilter('House')" style="justify-content:center;">🏠 House</button>
+        </div>
         <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">
           <input type="text" id="newMaintTitle" placeholder="Task (e.g., Clean pond filter pads)" />
           <div class="calc-grid">
@@ -479,14 +516,14 @@
   </div>
 </div>
 
-<!-- YARD, PLANTS, POND & FISH TAB -->
+<!-- YARD, PLANTS, LAWN, POND & FISH TAB -->
 <div id="yardView" style="display:none;">
   <div class="tab-reset-bar">
     <span style="font-size:0.74rem; color:var(--muted); font-weight:700;">Tap any open panel to collapse</span>
     <button class="small" onclick="collapseAllInTab('yard')">↺ Reset / Collapse All</button>
   </div>
 
-  <!-- 1. Collapsible Add Plant -->
+  <!-- 1. Collapsible Add Plant with Photo / Camera + AI Plant ID -->
   <div class="section-box">
     <div class="section-header" onclick="toggleSection('addPlantPanel', 'toggleAddPlantBtn')">
       <span>🌱 Add Yard Plant / Tree / Bed</span>
@@ -494,6 +531,10 @@
     </div>
     <div id="addPlantPanel" style="display:none; margin-top:10px;">
       <div style="display:flex; flex-direction:column; gap:8px;">
+        <div id="newPlantPhotoPreviewWrap" style="display:none; align-items:center; gap:10px;">
+          <img id="newPlantPhotoPreview" class="ai-photo-preview" src="" alt="Plant preview" />
+          <span style="font-size:0.78rem; color:var(--green);">Plant photo attached — tap ✨ AI Identify Plant!</span>
+        </div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
           <input type="text" id="newPlantName" placeholder="Plant name (e.g., Red Drift Rose)" />
           <input type="text" id="newPlantLoc" placeholder="Location (e.g., South porch bed)" />
@@ -503,8 +544,9 @@
           <input type="text" id="newPlantCare" placeholder="Pruning / Fertilizer / Care notes" />
         </div>
         <div class="btn-row" style="margin-top:2px;">
+          <button class="small" onclick="triggerPhotoChooser('new_plant', 'draft')">📷 Photo / Camera</button>
+          <button class="ai-btn small" onclick="openAiModal('plant_id', 'draft', 'Identify plant from photo/description for Vancouver, WA / Zone 8b (name, water, seasonal pruning, fertilizing & care)')">✨ AI Identify Plant</button>
           <button class="success small" onclick="addYardPlant()">➕ Save Plant</button>
-          <button class="ai-btn small" onclick="openAiModal('plant_id', null, 'Identify plant from description or photo and auto-fill plant fields')">✨ AI Identify Plant</button>
         </div>
       </div>
     </div>
@@ -519,6 +561,67 @@
     <div id="plantInvPanel" style="display:none; margin-top:10px;">
       <div style="font-size:0.75rem; color:var(--green); margin-bottom:8px; font-weight:700;">Vancouver, WA · Zone 8b — Tap any thumbnail to view full size</div>
       <div id="yardPlantList"></div>
+    </div>
+  </div>
+
+  <!-- 2a. Collapsible Lawn Support (Front: 484 sq ft, Back: 384 sq ft) -->
+  <div class="section-box">
+    <div class="section-header" onclick="toggleSection('lawnSupportPanel', 'toggleLawnSupportBtn')">
+      <span>🌾 Lawn Support &amp; Turf Zones</span>
+      <button class="small" id="toggleLawnSupportBtn" onclick="event.stopPropagation(); toggleSection('lawnSupportPanel', 'toggleLawnSupportBtn')">Show ▾</button>
+    </div>
+    <div id="lawnSupportPanel" style="display:none; margin-top:10px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <span class="spec-pill" style="margin:0; flex:1;">🏡 <strong>Front Yard:</strong> 484 sq ft</span>
+        <span class="spec-pill" style="margin:0; flex:1;">🌳 <strong>Back (right side):</strong> 384 sq ft</span>
+      </div>
+
+      <details>
+        <summary>📸 Turf / Weed / Moss / Brown-Spot Diagnosis (AI) <span>▾</span></summary>
+        <div class="details-content">
+          <div id="lawnPhotoPreviewWrap" style="display:none; align-items:center; gap:10px; margin-bottom:8px;">
+            <img id="lawnPhotoPreview" class="ai-photo-preview" src="" alt="Lawn photo" />
+            <span style="font-size:0.78rem; color:var(--green);">Lawn photo ready for diagnosis</span>
+          </div>
+          <textarea id="lawnNotesInput" rows="2" placeholder="Describe issue (moss, brown spots, fungus, insects, rodents) or seasonal goal..."></textarea>
+          <div class="btn-row">
+            <button class="small" onclick="triggerPhotoChooser('lawn_photo', 'draft')">📷 Photo / Camera</button>
+            <button class="small ai-btn" onclick="openAiModal('lawn_support', 'draft', 'Diagnose lawn issue & give Zone 8b seasonal schedule (mowing, fertilizing, moss control, overseeding, aerating, watering)')">✨ AI Lawn Diagnosis</button>
+          </div>
+          <div class="calc-result" id="lawnDiagnosisBox" style="margin-top:8px; display:none;"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>🧪 Product / Fertilizer Calculator (484 / 384 / 868 sq ft) <span>▾</span></summary>
+        <div class="details-content">
+          <div class="btn-row" style="margin-top:0; margin-bottom:8px;">
+            <button class="small primary" id="fertBtnFront" onclick="setFertZone('front')">🏡 Front (484)</button>
+            <button class="small" id="fertBtnBack" onclick="setFertZone('back')">🌳 Back (384)</button>
+            <button class="small" id="fertBtnBoth" onclick="setFertZone('both')">📦 Both (868)</button>
+          </div>
+          <div class="calc-grid-2">
+            <input type="number" id="fertBagLbs" placeholder="Bag size (lbs)" value="15" step="1" oninput="runFertCalc()" />
+            <input type="number" id="fertCoversSqFt" placeholder="Bag covers (sq ft)" value="5000" step="250" oninput="runFertCalc()" />
+          </div>
+          <div class="calc-result" id="fertResult">Select a zone and enter bag size + coverage sq ft.</div>
+        </div>
+      </details>
+
+      <details>
+        <summary>🧫 Soil Test Photo &amp; Log <span>▾</span></summary>
+        <div class="details-content">
+          <div id="soilPhotoPreviewWrap" style="display:none; align-items:center; gap:10px; margin-bottom:8px;">
+            <img id="soilPhotoPreview" class="ai-photo-preview" src="" alt="Soil test" />
+            <span style="font-size:0.78rem; color:var(--green);">Soil test photo saved</span>
+          </div>
+          <textarea id="soilNotesInput" rows="2" placeholder="pH, N-P-K levels, drainage notes, or lab results..."></textarea>
+          <div class="btn-row">
+            <button class="small" onclick="triggerPhotoChooser('soil_photo', 'draft')">📷 Soil Test Photo</button>
+            <button class="small success" onclick="saveLawnSoilNotes()">💾 Save Soil Notes</button>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -636,16 +739,16 @@
     </div>
     <div id="mulchCalcPanel" style="display:none; margin-top:10px;">
       <div class="btn-row" style="margin-top:0; margin-bottom:8px;">
-        <button class="small primary" onclick="setYardPreset('front')">🏡 Front (484 sq ft)</button>
-        <button class="small" onclick="setYardPreset('back')">🌳 Back (384 sq ft)</button>
-        <button class="small" onclick="setYardPreset('both')">📦 Both (868 sq ft)</button>
+        <button class="small" id="mulchBtnFront" onclick="setYardPreset('front')">🏡 Front (484 sq ft)</button>
+        <button class="small" id="mulchBtnBack" onclick="setYardPreset('back')">🌳 Back (384 sq ft)</button>
+        <button class="small" id="mulchBtnBoth" onclick="setYardPreset('both')">📦 Both (868 sq ft)</button>
       </div>
       <div class="calc-grid">
         <input type="number" id="calcL_yardTab" placeholder="Length (ft)" step="0.5" oninput="runYardCalc('yardTab')" />
         <input type="number" id="calcW_yardTab" placeholder="Width (ft)" step="0.5" oninput="runYardCalc('yardTab')" />
         <input type="number" id="calcD_yardTab" placeholder="Depth (in)" step="0.5" value="2" oninput="runYardCalc('yardTab')" />
       </div>
-      <div class="calc-result" id="calcRes_yardTab">Tap Front / Back / Both above (or enter custom L × W ft) and Depth (in) for cu. yds &amp; bags of bark dust.</div>
+      <div class="calc-result" id="calcRes_yardTab">Tap Front / Back / Both above for your saved barkdust totals (or enter custom L × W ft &amp; Depth).</div>
     </div>
   </div>
 
@@ -755,7 +858,7 @@
   </div>
 </div>
 
-<!-- In-App AI Assistant Modal -->
+<!-- In-App AI Assistant Modal (with Structured Auto-Fill) -->
 <div class="modal" id="aiModal" onclick="if(event.target.id==='aiModal') closeAiModal()">
   <div class="modal-box">
     <h3 id="aiModalTitle">✨ Ask AI Assistant</h3>
@@ -770,7 +873,7 @@
     </div>
     <div id="aiResponseBox" style="display:none; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:0.86rem; line-height:1.45; white-space:pre-wrap; margin-bottom:10px;"></div>
     <div id="aiApplyRow" style="display:none;" class="btn-row">
-      <button class="success small" onclick="applyAiAnswerToTarget()">✅ Auto-Fill Answer into App</button>
+      <button class="success small" onclick="applyAiAnswerToTarget()">✅ Auto-Fill Structured Result into App</button>
     </div>
   </div>
 </div>
@@ -843,16 +946,15 @@
     }
   ];
 
-  // Restore core app state variables safely from localStorage
   let workerUrl = localStorage.getItem("jeff_project_box_worker_url") || DEFAULT_WORKER_URL;
   let garageStock = JSON.parse(localStorage.getItem("jeff_project_box_garage_stock") || "null") || DEFAULT_GARAGE_STOCK;
   let projects = JSON.parse(localStorage.getItem("jeff_project_box_data_v1") || "null") || DEFAULT_PROJECTS;
   let yardPlants = JSON.parse(localStorage.getItem("jeff_project_box_yard_plants_v1") || "null") || [];
   let pondSpecs = JSON.parse(localStorage.getItem("jeff_project_box_pond_specs_v1") || "null") || { gallons: "900", pump: "", filter: "", liner: "", desc: "", photo: "" };
   let fishInventory = JSON.parse(localStorage.getItem("jeff_project_box_fish_v1") || "null") || [];
+  let lawnState = JSON.parse(localStorage.getItem("jeff_project_box_lawn_v1") || "null") || { notes: "", soilNotes: "", photo: "", soilPhoto: "" };
   let lastBackupTs = Number(localStorage.getItem("jeff_project_box_last_backup") || 0);
 
-  // Recurring Maintenance Defaults
   const DEFAULT_MAINTENANCE = [
     { id: "mt_1", title: "Clean pond filter pads", area: "Pond", intervalDays: 21, lastDone: Date.now() - 18 * 86400000 },
     { id: "mt_2", title: "Test pond water quality", area: "Pond", intervalDays: 30, lastDone: Date.now() - 25 * 86400000 },
@@ -868,18 +970,22 @@
   let specVault = JSON.parse(localStorage.getItem("jeff_project_box_vault_v1") || "null") || [];
 
   let activeCategory = "ALL";
+  let activeSeasonFilter = "ALL";
+  let maintFilter = "ALL";
+  let activeFertZone = "front";
   let expandedId = null;
   let expandedTodoId = null;
   let checkedArchiveIds = new Set();
+  let draftPlantPhoto = "";
   let draftFishPhoto = "";
   let draftVaultPhoto = "";
   let isImporting = false;
   let lastDeleted = null;
 
-  // Save helpers wired to Cloudflare KV Auto-Sync
   function saveYardPlants() { localStorage.setItem("jeff_project_box_yard_plants_v1", JSON.stringify(yardPlants)); scheduleCloudAutoSave(); }
   function savePondSpecsState() { localStorage.setItem("jeff_project_box_pond_specs_v1", JSON.stringify(pondSpecs)); scheduleCloudAutoSave(); }
   function saveFishInventory() { localStorage.setItem("jeff_project_box_fish_v1", JSON.stringify(fishInventory)); scheduleCloudAutoSave(); }
+  function saveLawnState() { localStorage.setItem("jeff_project_box_lawn_v1", JSON.stringify(lawnState)); scheduleCloudAutoSave(); }
   function saveMaintenance() { localStorage.setItem("jeff_project_box_maint_v1", JSON.stringify(maintenanceItems)); scheduleCloudAutoSave(); }
   function saveAppLog() { localStorage.setItem("jeff_project_box_applog_v1", JSON.stringify(appHistoryLog)); scheduleCloudAutoSave(); }
   function saveSpecVault() { localStorage.setItem("jeff_project_box_vault_v1", JSON.stringify(specVault)); scheduleCloudAutoSave(); }
@@ -895,7 +1001,7 @@
       const res = await fetch(`${workerUrl}/sync`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projects, todos, maintenanceItems, specVault, appHistoryLog, pondSpecs, yardPlants, fishInventory })
+        body: JSON.stringify({ projects, todos, maintenanceItems, specVault, appHistoryLog, pondSpecs, yardPlants, fishInventory, lawnState })
       });
       if (!res.ok) {
         if (manual) showToast("Cloud sync unavailable — check PROJECT_BOX_KV binding.");
@@ -927,6 +1033,7 @@
       if (s.pondSpecs) pondSpecs = s.pondSpecs;
       if (Array.isArray(s.yardPlants)) yardPlants = s.yardPlants;
       if (Array.isArray(s.fishInventory)) fishInventory = s.fishInventory;
+      if (s.lawnState) lawnState = s.lawnState;
       localStorage.setItem("jeff_project_box_data_v1", JSON.stringify(projects));
       localStorage.setItem("jeff_project_box_todos_v1", JSON.stringify(todos));
       localStorage.setItem("jeff_project_box_maint_v1", JSON.stringify(maintenanceItems));
@@ -935,6 +1042,7 @@
       localStorage.setItem("jeff_project_box_pond_specs_v1", JSON.stringify(pondSpecs));
       localStorage.setItem("jeff_project_box_yard_plants_v1", JSON.stringify(yardPlants));
       localStorage.setItem("jeff_project_box_fish_v1", JSON.stringify(fishInventory));
+      localStorage.setItem("jeff_project_box_lawn_v1", JSON.stringify(lawnState));
       renderCategories(); renderProjects(); updateTodoBadge(); renderTodos(); renderArchiveTodos(); renderMaintenance(); renderVault(); renderAppLog(); renderYardView();
       if (st) st.textContent = `Cloud sync status: restored from ${s.updatedAt ? new Date(s.updatedAt).toLocaleString() : "cloud"}`;
       showToast("☁️ Restored all data from Cloud!");
@@ -948,6 +1056,7 @@
       todos: [
         ["quickAddPanel", "toggleQuickAddBtn"],
         ["todoFilterPanel", "toggleTodoFilterBtn"],
+        ["seasonalTabsPanel", "toggleSeasonalTabsBtn"],
         ["maintTrackerPanel", "toggleMaintBtn"],
         ["specVaultPanel", "toggleSpecVaultBtn"]
       ],
@@ -958,6 +1067,7 @@
       yard: [
         ["addPlantPanel", "toggleAddPlantBtn"],
         ["plantInvPanel", "togglePlantInvBtn"],
+        ["lawnSupportPanel", "toggleLawnSupportBtn"],
         ["yardAppLogPanel", "toggleYardAppLogBtn"],
         ["pondCommandPanel", "togglePondCommandBtn"],
         ["mulchCalcPanel", "toggleMulchCalcBtn"],
@@ -989,139 +1099,55 @@
     if (btn) btn.textContent = "🌙 Dark";
   }
 
-  // To-Do State
   const DEFAULT_TODOS = [
-    { id: "td_01", text: "Transfer home title to trust", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_02", text: "Sliding door wheels", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_03", text: "BreAna's sink fix leak", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
-    { id: "td_04", text: "Add deadlock", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_05", text: "Find leak in waterfall", category: "Lawn & Ponds", priority: "none", done: false, remindAt: "" },
-    { id: "td_06", text: "Fix pond receptacle and relocate. Add more locations.", category: "Lawn & Ponds", priority: "none", done: false, remindAt: "" },
-    { id: "td_07", text: "Hire to inspect under house", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_08", text: "New wood front door", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
-    { id: "td_09", text: "Rock wall", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
-    { id: "td_10", text: "New Fire place insert and remote control.", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
-    { id: "td_11", text: "Replace window", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
-    { id: "td_12", text: "Remodel bathrooms", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
-    { id: "td_13", text: "Remodel computer room (bonus Room)", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
-    { id: "td_14", text: "Buy multiple plugs to put in above garbage can", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_15", text: "Buy light for over freezer", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_16", text: "Paint garage", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_17", text: "Remove fountain in entry", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
-    { id: "td_18", text: "Figure garage floor options", category: "Concrete & Foundations", priority: "none", done: false, remindAt: "" },
-    { id: "td_19", text: "Measure back patio for triangle sails", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
-    { id: "td_20", text: "Patio ideas with wind sails", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
-    { id: "td_21", text: "Fence privacy ideas", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
-    { id: "td_22", text: "Set up pond camera", category: "Lawn & Ponds", priority: "none", done: false, remindAt: "" },
-    { id: "td_23", text: "Clean upper basin of waterfall", category: "Lawn & Ponds", priority: "none", done: false, remindAt: "" },
-    { id: "td_24", text: "Add lights to props in garage", category: "Halloween & Props", priority: "none", done: false, remindAt: "" },
-    { id: "td_25", text: "Update Kulp controller", category: "xLights & Show", priority: "none", done: false, remindAt: "" },
-    { id: "td_26", text: "Plan light show mid July 2026", category: "xLights & Show", priority: "none", done: false, remindAt: "" },
-    { id: "td_27", text: "Figure out volume of all songs in xlights", category: "xLights & Show", priority: "none", done: false, remindAt: "" },
-    { id: "td_28", text: "Move TV in bedroom", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_29", text: "Patch outlets in family room", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_30", text: "Change out receptacles and switches", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_31", text: "Pressure wash driveway and back patio", category: "Concrete & Foundations", priority: "none", done: false, remindAt: "" },
-    { id: "td_32", text: "Fix shed rotten wood and add receptacle", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
-    { id: "td_33", text: "Fix yard lights", category: "Lawn & Ponds", priority: "none", done: false, remindAt: "" },
-    { id: "td_34", text: "Seal Driveway", category: "Concrete & Foundations", priority: "none", done: false, remindAt: "" },
-    { id: "td_35", text: "Fix knot holes in fence", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
-    { id: "td_36", text: "Fix fire pit so flame comes through fire glass", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
-    { id: "td_37", text: "Stain fence", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
-    { id: "td_38", text: "Check insurance rates", category: "Crafts & Quick Fixes", priority: "none", done: false, remindAt: "" },
-    { id: "td_39", text: "Shop for entryway light fixture", category: "Bathroom & Remodel", priority: "none", done: false, remindAt: "" },
-    { id: "td_40", text: "Find chair for bonus room", category: "Crafts & Quick Fixes", priority: "none", done: false, remindAt: "" },
-    { id: "td_41", text: "List all stuff in garage on eBay", category: "Crafts & Quick Fixes", priority: "none", done: false, remindAt: "" },
-    { id: "td_42", text: "Family Pictures for garage", category: "Crafts & Quick Fixes", priority: "none", done: false, remindAt: "" },
-    { id: "td_43", text: "Pimp kayak", category: "Crafts & Quick Fixes", priority: "none", done: false, remindAt: "" },
-    { id: "td_44", text: "Paint arbor", category: "Landscape & Planters", priority: "none", done: false, remindAt: "" },
-    { id: "td_45", text: "Bike tune up", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" }
+    { id: "td_01", text: "Transfer home title to trust", category: "Handy & Shop Repairs", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_02", text: "Sliding door wheels", category: "Handy & Shop Repairs", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_03", text: "BreAna's sink fix leak", category: "Bathroom & Remodel", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_04", text: "Add deadlock", category: "Handy & Shop Repairs", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_05", text: "Find leak in waterfall", category: "Lawn & Ponds", priority: "none", season: "Spring", done: false, remindAt: "" },
+    { id: "td_06", text: "Fix pond receptacle and relocate. Add more locations.", category: "Lawn & Ponds", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_07", text: "Hire to inspect under house", category: "Handy & Shop Repairs", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_08", text: "New wood front door", category: "Bathroom & Remodel", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_09", text: "Rock wall", category: "Bathroom & Remodel", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_10", text: "New Fire place insert and remote control.", category: "Bathroom & Remodel", priority: "none", season: "Winter", done: false, remindAt: "" },
+    { id: "td_11", text: "Replace window", category: "Bathroom & Remodel", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_12", text: "Remodel bathrooms", category: "Bathroom & Remodel", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_13", text: "Remodel computer room (bonus Room)", category: "Bathroom & Remodel", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_14", text: "Buy multiple plugs to put in above garbage can", category: "Handy & Shop Repairs", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_15", text: "Buy light for over freezer", category: "Handy & Shop Repairs", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_16", text: "Paint garage", category: "Handy & Shop Repairs", priority: "none", season: "Summer", done: false, remindAt: "" },
+    { id: "td_17", text: "Remove fountain in entry", category: "Bathroom & Remodel", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_18", text: "Figure garage floor options", category: "Concrete & Foundations", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_19", text: "Measure back patio for triangle sails", category: "Landscape & Planters", priority: "none", season: "Summer", done: false, remindAt: "" },
+    { id: "td_20", text: "Patio ideas with wind sails", category: "Landscape & Planters", priority: "none", season: "Summer", done: false, remindAt: "" },
+    { id: "td_21", text: "Fence privacy ideas", category: "Landscape & Planters", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_22", text: "Set up pond camera", category: "Lawn & Ponds", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_23", text: "Clean upper basin of waterfall", category: "Lawn & Ponds", priority: "none", season: "Spring", done: false, remindAt: "" },
+    { id: "td_24", text: "Add lights to props in garage", category: "Halloween & Props", priority: "none", season: "Fall", done: false, remindAt: "" },
+    { id: "td_25", text: "Update Kulp controller", category: "xLights & Show", priority: "none", season: "Fall", done: false, remindAt: "" },
+    { id: "td_26", text: "Plan light show mid July 2026", category: "xLights & Show", priority: "none", season: "Summer", done: false, remindAt: "" },
+    { id: "td_27", text: "Figure out volume of all songs in xlights", category: "xLights & Show", priority: "none", season: "Fall", done: false, remindAt: "" },
+    { id: "td_28", text: "Move TV in bedroom", category: "Handy & Shop Repairs", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_29", text: "Patch outlets in family room", category: "Handy & Shop Repairs", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_30", text: "Change out receptacles and switches", category: "Handy & Shop Repairs", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_31", text: "Pressure wash driveway and back patio", category: "Concrete & Foundations", priority: "none", season: "Spring", done: false, remindAt: "" },
+    { id: "td_32", text: "Fix shed rotten wood and add receptacle", category: "Handy & Shop Repairs", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_33", text: "Fix yard lights", category: "Lawn & Ponds", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_34", text: "Seal Driveway", category: "Concrete & Foundations", priority: "none", season: "Summer", done: false, remindAt: "" },
+    { id: "td_35", text: "Fix knot holes in fence", category: "Landscape & Planters", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_36", text: "Fix fire pit so flame comes through fire glass", category: "Landscape & Planters", priority: "none", season: "Summer", done: false, remindAt: "" },
+    { id: "td_37", text: "Stain fence", category: "Landscape & Planters", priority: "none", season: "Summer", done: false, remindAt: "" },
+    { id: "td_38", text: "Check insurance rates", category: "Crafts & Quick Fixes", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_39", text: "Shop for entryway light fixture", category: "Bathroom & Remodel", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_40", text: "Find chair for bonus room", category: "Crafts & Quick Fixes", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_41", text: "List all stuff in garage on eBay", category: "Crafts & Quick Fixes", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_42", text: "Family Pictures for garage", category: "Crafts & Quick Fixes", priority: "none", season: "", done: false, remindAt: "" },
+    { id: "td_43", text: "Pimp kayak", category: "Crafts & Quick Fixes", priority: "none", season: "Summer", done: false, remindAt: "" },
+    { id: "td_44", text: "Paint arbor", category: "Landscape & Planters", priority: "none", season: "Spring", done: false, remindAt: "" },
+    { id: "td_45", text: "Bike tune up", category: "Handy & Shop Repairs", priority: "none", season: "Spring", done: false, remindAt: "" }
   ];
 
-  const ARCHIVED_KEEP_ITEMS = [
-    "Get a will", "Figure out spinner in toy room", "Cancel Will and trust auto pay",
-    "Refund for eye doctor and CVS pharmacy", "Fix floor gaps on laminate floor",
-    "Recycle Milwaukee batteries", "Door seals front/garage",
-    "Put vent blockers for under crawl space for winter", "Wash inside kitchen windows",
-    "Set rat traps", "Wash windows", "Spread dark mulch around fern",
-    "New lights in garage", "Transplant hydrangea",
-    "Global Entry appointment (U.S. Customs and Border Protection, 8337 NE Alderwood Rd, Portland, OR 97220)",
-    "Clean roof for moss", "Pull roots out from Nandina in front yard", "Paint front gutter",
-    "Organize totes in garage and sheds", "Fix back sliding door", "Call T-Mobile",
-    "Fix camera on roof", "Fix front gutter and clean", "Leave review for Diego",
-    "Trim arborvitaes", "Cut down weeping norway and two shrubs", "Fix cameras",
-    "Call dentist about pain in tooth", "Call doctor about rash", "Call travel agent",
-    "Change island and garage receptacle", "Health insurance payment starting June 1st 2026",
-    "Milwaukee battery fix", "Battery fix", "Clean light bulbs on patio",
-    "Clean up fishing rods", "Replace led bulbs in bathrooms",
-    "New battery for remote back patio", "Taxes", "Shingles vaccine",
-    "Cancel NFL app and RedZone", "Plant bulbs", "Wire cord into panel",
-    "Replace handle grip on hose reel", "Clean gutters", "Passport", "Detail cars",
-    "Plug up back patio roof from squirrels", "Fix porch lights",
-    "Sign into Apple TV with T-Mobile", "Redo wifi for best results",
-    "Add more money to distribution from district 9 for Kim's paycheck",
-    "Check under house to keep rats out", "Dirt and grass seed for front and backyard",
-    "Seal back patio", "Spray Splurge Power", "Add sand to bricks in front",
-    "Restore fire pit", "Paint little fire pits", "Replace tree on front porch",
-    "Call Harrison about self payment", "Dr. Appointment and colonoscopy", "Fix sprinklers",
-    "Tall sticks for pond net", "River branches for waterfall", "Add plants to pots",
-    "Blood work at Vancouver clinic", "Lay bark", "Clean dryer vent and replace basket",
-    "Sign sheets for roll over", "Ink for printer", "Fix light switch",
-    "Fertilizer for grass", "Fix door knob", "Seeds for grass in water",
-    "Light bulb by closet", "Fix heater and truck", "New light bulb for fridge",
-    "Get rid of Christmas tree", "Bring mattresses to garage",
-    "Call Harrison about health insurance", "Organize under sinks",
-    "Polish quartz countertop", "Clean stove top", "Renew electrical licenses",
-    "Call District 9 and Edison for direct deposit", "Call about switching home insurance",
-    "Xlights project and garage matrix", "Transfer BreAna's title", "Ceiling fan",
-    "Plant arborvitaes", "Motion light switch and photo cell for garage", "Fix sprinkler",
-    "Paint chairs", "Build shed", "Email Drew", "Call home insurance",
-    "Window screens", "Clean porch lights", "Fix front and kitchen speaker",
-    "Reseed yard", "Clean pond", "Smoke detectors", "Fan for master bedroom",
-    "New faucet", "Glue floor in loose areas", "Fix pond pump"
-  ].map((text, idx) => ({
-    id: `arch_keep_${idx + 1}`,
-    text,
-    category: "Crafts & Quick Fixes",
-    priority: "none",
-    done: true,
-    archivedAt: "Keep Import"
-  }));
-
   let todos = JSON.parse(localStorage.getItem("jeff_project_box_todos_v1") || "null") || DEFAULT_TODOS;
-
-  (function syncKeepArchiveAndDefaults() {
-    const existingIds = new Set(todos.map(t => t.id));
-    let changed = false;
-    if (!localStorage.getItem("jeff_project_box_restore_45_v1")) {
-      DEFAULT_TODOS.forEach(item => {
-        if (!existingIds.has(item.id)) {
-          todos.push({ ...item });
-          existingIds.add(item.id);
-          changed = true;
-        }
-      });
-      localStorage.setItem("jeff_project_box_restore_45_v1", "1");
-    }
-    if (!localStorage.getItem("jeff_project_box_keep_archive_seeded")) {
-      ARCHIVED_KEEP_ITEMS.forEach(item => {
-        if (!existingIds.has(item.id)) {
-          todos.push(item);
-          existingIds.add(item.id);
-          changed = true;
-        }
-      });
-      localStorage.setItem("jeff_project_box_keep_archive_seeded", "1");
-    }
-    if (changed) localStorage.setItem("jeff_project_box_todos_v1", JSON.stringify(todos));
-  })();
-
-  (function resetPriorityColorsOnce() {
-    if (localStorage.getItem("jeff_project_box_prio_reset_v2")) return;
-    todos.forEach(t => { if (!t.done) t.priority = "none"; });
-    localStorage.setItem("jeff_project_box_prio_reset_v2", "1");
-    localStorage.setItem("jeff_project_box_todos_v1", JSON.stringify(todos));
-  })();
 
   function saveTodos() {
     localStorage.setItem("jeff_project_box_todos_v1", JSON.stringify(todos));
@@ -1131,12 +1157,32 @@
   function updateTodoBadge() {
     const openCount = todos.filter(t => !t.done).length;
     const archCount = todos.filter(t => t.done).length;
-    const el = document.getElementById("todoTabCount");
-    if (el) el.textContent = openCount;
-    const subAct = document.getElementById("activeTodoSubCount");
-    if (subAct) subAct.textContent = openCount;
-    const subArch = document.getElementById("archiveTodoSubCount");
-    if (subArch) subArch.textContent = archCount;
+    if (document.getElementById("todoTabCount")) document.getElementById("todoTabCount").textContent = openCount;
+    if (document.getElementById("activeTodoSubCount")) document.getElementById("activeTodoSubCount").textContent = openCount;
+    if (document.getElementById("archiveTodoSubCount")) document.getElementById("archiveTodoSubCount").textContent = archCount;
+    ["Spring", "Summer", "Fall", "Winter"].forEach(s => {
+      const el = document.getElementById(`sCount${s}`);
+      if (el) el.textContent = todos.filter(t => !t.done && t.season === s).length;
+    });
+  }
+
+  function selectSeasonFilter(season) {
+    activeSeasonFilter = season;
+    ["Spring", "Summer", "Fall", "Winter"].forEach(s => {
+      const btn = document.getElementById(`seasonBtn${s}`);
+      if (btn) btn.classList.toggle("active", activeSeasonFilter === s);
+    });
+    const lbl = document.getElementById("seasonFilterLabel");
+    if (lbl) lbl.textContent = season === "ALL" ? "Showing: All Active Tasks" : `Showing: ${season} Tasks`;
+    renderTodos();
+  }
+  function setTodoSeason(id, seasonVal) {
+    const t = todos.find(x => x.id === id);
+    if (!t) return;
+    t.season = seasonVal;
+    saveTodos();
+    renderTodos();
+    showToast(seasonVal ? `Labeled as ${seasonVal}` : "Season label cleared");
   }
 
   function toggleSection(panelId, btnId) {
@@ -1147,9 +1193,7 @@
     p.style.display = open ? "block" : "none";
     if (btn) btn.textContent = open ? "Hide ▴" : "Show ▾";
   }
-  function toggleBrowse() {
-    toggleSection("browsePanel", "toggleBrowseBtn");
-  }
+  function toggleBrowse() { toggleSection("browsePanel", "toggleBrowseBtn"); }
   function saveState() {
     localStorage.setItem("jeff_project_box_data_v1", JSON.stringify(projects));
     updateBadge();
@@ -1174,19 +1218,10 @@
     if (!lastDeleted) return;
     const { type, item, index } = lastDeleted;
     lastDeleted = null;
-    if (type === "project") {
-      projects.splice(index, 0, item);
-      saveState(); renderCategories(); renderProjects();
-    } else if (type === "maint") {
-      maintenanceItems.splice(index, 0, item);
-      saveMaintenance(); renderMaintenance();
-    } else if (type === "vault") {
-      specVault.splice(index, 0, item);
-      saveSpecVault(); renderVault();
-    } else if (type === "applog") {
-      appHistoryLog.splice(index, 0, item);
-      saveAppLog(); renderAppLog();
-    }
+    if (type === "project") { projects.splice(index, 0, item); saveState(); renderCategories(); renderProjects(); }
+    else if (type === "maint") { maintenanceItems.splice(index, 0, item); saveMaintenance(); renderMaintenance(); }
+    else if (type === "vault") { specVault.splice(index, 0, item); saveSpecVault(); renderVault(); }
+    else if (type === "applog") { appHistoryLog.splice(index, 0, item); saveAppLog(); renderAppLog(); }
     showToast("Restored!");
   }
 
@@ -1194,15 +1229,10 @@
     if (!urlStr) return null;
     try {
       const u = new URL(urlStr);
-      if (u.hostname.includes("youtu.be")) {
-        const id = u.pathname.replace("/", "").slice(0, 11);
-        return id.length === 11 ? id : null;
-      }
+      if (u.hostname.includes("youtu.be")) { const id = u.pathname.replace("/", "").slice(0, 11); return id.length === 11 ? id : null; }
       if (u.hostname.includes("youtube.com")) {
-        const v = u.searchParams.get("v");
-        if (v && v.length === 11) return v;
-        const shorts = u.pathname.match(/\/(?:shorts|embed)\/([a-zA-Z0-9_-]{11})/);
-        if (shorts) return shorts[1];
+        const v = u.searchParams.get("v"); if (v && v.length === 11) return v;
+        const shorts = u.pathname.match(/\/(?:shorts|embed)\/([a-zA-Z0-9_-]{11})/); if (shorts) return shorts[1];
       }
     } catch (_) {}
     return null;
@@ -1233,11 +1263,10 @@
     document.getElementById("archiveTodosSubView").style.display = sub === "archive" ? "block" : "none";
     document.getElementById("subTabActiveTodos").classList.toggle("active", sub === "active");
     document.getElementById("subTabArchiveTodos").classList.toggle("active", sub === "archive");
-    if (sub === "archive") renderArchiveTodos();
-    else renderTodos();
+    if (sub === "archive") renderArchiveTodos(); else renderTodos();
   }
 
-  // Yard, Plants, Pond & Fish Rendering
+  // Yard, Plants, Lawn, Pond & Fish Rendering
   function renderYardView() {
     const badge = document.getElementById("plantCountBadge");
     if (badge) badge.textContent = yardPlants.length;
@@ -1246,7 +1275,7 @@
       listEl.innerHTML = yardPlants.map(pl => `
         <div class="plant-card">
           <div class="inv-row">
-            <div class="inv-thumb" onclick="${pl.photo ? `openPhotoModal('${pl.photo}')` : `triggerPhotoChooser('plant', '${pl.id}')`}" title="${pl.photo ? 'View photo' : 'Add plant photo'}">
+            <div class="inv-thumb" onclick="${pl.photo ? `openPhotoModal('${pl.photo}')` : `triggerPhotoChooser('plant', '${pl.id}')`}">
               ${pl.photo ? `<img src="${pl.photo}" alt="${pl.name}" />` : "🌱"}
             </div>
             <div class="inv-content">
@@ -1266,10 +1295,21 @@
       `).join("");
     }
 
-    const heroThumb = document.getElementById("pondHeroThumb");
-    if (heroThumb) {
-      heroThumb.innerHTML = pondSpecs.photo ? `<img src="${pondSpecs.photo}" alt="Pond" />` : "🌊";
+    if (document.getElementById("soilNotesInput") && !document.getElementById("soilNotesInput").value && lawnState.soilNotes) {
+      document.getElementById("soilNotesInput").value = lawnState.soilNotes;
     }
+    if (lawnState.photo && document.getElementById("lawnPhotoPreview")) {
+      document.getElementById("lawnPhotoPreview").src = lawnState.photo;
+      document.getElementById("lawnPhotoPreviewWrap").style.display = "flex";
+    }
+    if (lawnState.soilPhoto && document.getElementById("soilPhotoPreview")) {
+      document.getElementById("soilPhotoPreview").src = lawnState.soilPhoto;
+      document.getElementById("soilPhotoPreviewWrap").style.display = "flex";
+    }
+    runFertCalc();
+
+    const heroThumb = document.getElementById("pondHeroThumb");
+    if (heroThumb) heroThumb.innerHTML = pondSpecs.photo ? `<img src="${pondSpecs.photo}" alt="Pond" />` : "🌊";
     const specSummary = document.getElementById("pondSpecSummary");
     if (specSummary) {
       const parts = [];
@@ -1314,6 +1354,29 @@
     }
   }
 
+  function setFertZone(z) {
+    activeFertZone = z;
+    document.getElementById("fertBtnFront")?.classList.toggle("primary", z === "front");
+    document.getElementById("fertBtnBack")?.classList.toggle("primary", z === "back");
+    document.getElementById("fertBtnBoth")?.classList.toggle("primary", z === "both");
+    runFertCalc();
+  }
+  function runFertCalc() {
+    const out = document.getElementById("fertResult");
+    if (!out) return;
+    const bagLbs = parseFloat(document.getElementById("fertBagLbs")?.value) || 0;
+    const covers = parseFloat(document.getElementById("fertCoversSqFt")?.value) || 0;
+    const sqFt = activeFertZone === "front" ? 484 : (activeFertZone === "back" ? 384 : 868);
+    if (!bagLbs || !covers) { out.textContent = `Zone: ${sqFt} sq ft. Enter bag weight (lbs) and coverage (sq ft).`; return; }
+    const lbsNeeded = (sqFt / covers) * bagLbs;
+    out.innerHTML = `<strong>${activeFertZone.toUpperCase()} (${sqFt} sq ft):</strong> Apply <strong>${lbsNeeded.toFixed(2)} lbs</strong> (${((sqFt / covers) * 100).toFixed(0)}% of a ${bagLbs} lb bag).`;
+  }
+  function saveLawnSoilNotes() {
+    lawnState.soilNotes = document.getElementById("soilNotesInput")?.value.trim() || "";
+    saveLawnState();
+    showToast("Soil test notes saved!");
+  }
+
   function addYardPlant() {
     const name = document.getElementById("newPlantName")?.value.trim();
     if (!name) { showToast("Enter a plant name first."); return; }
@@ -1323,8 +1386,11 @@
       location: document.getElementById("newPlantLoc")?.value.trim() || "Yard / Garden",
       water: document.getElementById("newPlantWater")?.value.trim() || "Water as needed",
       care: document.getElementById("newPlantCare")?.value.trim() || "Monitor seasonal growth",
-      photo: ""
+      photo: draftPlantPhoto || ""
     });
+    draftPlantPhoto = "";
+    const wrap = document.getElementById("newPlantPhotoPreviewWrap");
+    if (wrap) wrap.style.display = "none";
     saveYardPlants();
     document.getElementById("newPlantName").value = "";
     document.getElementById("newPlantLoc").value = "";
@@ -1368,9 +1434,7 @@
     const out = document.getElementById("chemResult");
     if (!gal || !rate || !per) { out.textContent = "Enter Pond Gallons, dose (mL or oz), and label rate ('per X gallons')."; return; }
     const totalMl = (gal / per) * rate;
-    const tsp = totalMl / 4.929;
-    const tbsp = totalMl / 14.787;
-    out.innerHTML = `Required Dose: <strong>${totalMl.toFixed(1)} mL</strong> (${tsp.toFixed(1)} tsp / ${tbsp.toFixed(2)} tbsp) for ${gal.toLocaleString()} gal.`;
+    out.innerHTML = `Required Dose: <strong>${totalMl.toFixed(1)} mL</strong> (${(totalMl / 4.929).toFixed(1)} tsp / ${(totalMl / 14.787).toFixed(2)} tbsp) for ${gal.toLocaleString()} gal.`;
   }
 
   function addFishItem() {
@@ -1394,10 +1458,21 @@
     showToast(`Added ${name}!`);
   }
 
-  // Recurring Maintenance Tracker (consistent aligned buttons on every card)
-  function getMaintStatus(item) {
+  // Recurring Maintenance Tracker with working Area Filter + Overdue/Due Sorting
+  function setMaintFilter(area) {
+    maintFilter = area;
+    ["ALL", "Pond", "Yard", "House"].forEach(a => {
+      const btn = document.getElementById(`maintFilt${a}`);
+      if (btn) btn.classList.toggle("primary", maintFilter === a);
+    });
+    renderMaintenance();
+  }
+  function getMaintDaysLeft(item) {
     const daysSince = Math.floor((Date.now() - (item.lastDone || Date.now())) / 86400000);
-    const daysLeft = (item.intervalDays || 30) - daysSince;
+    return (item.intervalDays || 30) - daysSince;
+  }
+  function getMaintStatus(item) {
+    const daysLeft = getMaintDaysLeft(item);
     if (daysLeft < 0) return { cls: "overdue", label: `Overdue ${Math.abs(daysLeft)}d` };
     if (daysLeft <= 7) return { cls: "due", label: `Due in ${daysLeft}d` };
     return { cls: "ok", label: `OK · ${daysLeft}d left` };
@@ -1406,10 +1481,17 @@
     const list = document.getElementById("maintList");
     const badge = document.getElementById("maintDueBadge");
     if (!list) return;
-    let dueCount = 0;
-    const html = maintenanceItems.map(item => {
+    let totalDueCount = 0;
+    maintenanceItems.forEach(item => { if (getMaintDaysLeft(item) <= 7) totalDueCount++; });
+    if (badge) badge.textContent = totalDueCount > 0 ? `${totalDueCount} Due` : "All OK";
+
+    const filtered = maintenanceItems
+      .filter(item => maintFilter === "ALL" || item.area === maintFilter)
+      .slice()
+      .sort((a, b) => getMaintDaysLeft(a) - getMaintDaysLeft(b));
+
+    const html = filtered.map(item => {
       const st = getMaintStatus(item);
-      if (st.cls !== "ok") dueCount++;
       const lastStr = item.lastDone ? new Date(item.lastDone).toLocaleDateString() : "Never";
       return `
         <div class="maint-card">
@@ -1424,8 +1506,7 @@
           </div>
         </div>`;
     }).join("");
-    if (badge) badge.textContent = dueCount > 0 ? `${dueCount} Due` : "All OK";
-    list.innerHTML = html || `<div style="font-size:0.84rem; color:var(--muted); text-align:center; padding:8px;">No recurring items yet.</div>`;
+    list.innerHTML = html || `<div style="font-size:0.84rem; color:var(--muted); text-align:center; padding:8px;">No ${maintFilter === "ALL" ? "" : maintFilter + " "}items found.</div>`;
   }
   function addMaintItem() {
     const title = document.getElementById("newMaintTitle")?.value.trim();
@@ -1458,8 +1539,7 @@
   function renderAppLog() {
     const today = new Date().toISOString().slice(0, 10);
     const yDate = document.getElementById("yardLogDate"); if (yDate && !yDate.value) yDate.value = today;
-    const yardEntries = appHistoryLog;
-    const yCount = document.getElementById("yardAppLogCount"); if (yCount) yCount.textContent = yardEntries.length;
+    const yCount = document.getElementById("yardAppLogCount"); if (yCount) yCount.textContent = appHistoryLog.length;
     const buildRows = (arr) => arr.length ? arr.map(e => `
       <div class="log-row">
         <div>
@@ -1468,7 +1548,7 @@
         </div>
         <button class="small danger" style="padding:2px 7px;" onclick="deleteAppLogEntry('${e.id}')">✕</button>
       </div>`).join("") : `<div style="font-size:0.82rem; color:var(--muted); text-align:center; padding:6px;">No applications logged yet.</div>`;
-    const yList = document.getElementById("yardAppLogList"); if (yList) yList.innerHTML = buildRows(yardEntries);
+    const yList = document.getElementById("yardAppLogList"); if (yList) yList.innerHTML = buildRows(appHistoryLog);
   }
   function addAppLogEntry() {
     const date = (document.getElementById("yardLogDate")?.value) || new Date().toISOString().slice(0, 10);
@@ -1538,7 +1618,6 @@
     saveSpecVault(); renderVault(); showToast("Removed from Vault", true);
   }
 
-  // Categories
   function renderCategories() {
     const grid = document.getElementById("categoryGrid");
     const counts = { ALL: projects.length };
@@ -1558,7 +1637,6 @@
   function selectCategory(cat) { activeCategory = cat; renderCategories(); renderProjects(); }
   function clearFilters() { activeCategory = "ALL"; document.getElementById("searchInput").value = ""; renderCategories(); renderProjects(); }
 
-  // Projects Rendering
   function renderProjects() {
     const q = document.getElementById("searchInput").value.toLowerCase().trim();
     const filtered = projects.filter(p => {
@@ -1596,18 +1674,19 @@
 
     let bodyHTML = "";
     if (isOpen) {
-      const refStrip = (p.referenceMedia && p.referenceMedia.length) ? `
-        <div class="thumb-strip">
-          ${p.referenceMedia.map(rm => {
-            const url = rm.url || `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(rm.searchQuery || rm.label)}`;
-            return `<a class="thumb-card" href="${url}" target="_blank" rel="noopener">
-              <div class="thumb-img">${rm.imgUrl ? `<img src="${rm.imgUrl}" style="width:100%;height:100%;object-fit:cover;">` : "🔍 Visual Ref"}</div>
-              <div class="thumb-caption">${rm.label}</div>
-            </a>`;
-          }).join("")}
-        </div>` : "";
+      const toolsHTML = (p.tools || []).map((t, tIdx) => `
+        <div class="spec-pill">
+          <span>🔧 ${t}</span>
+          <button class="small danger" style="padding:2px 7px;" onclick="deleteToolFromProject('${p.id}', ${tIdx})" title="Remove tool">✕</button>
+        </div>
+      `).join("") || `<div class="spec-pill"><span>No tools listed</span></div>`;
 
-      const toolsHTML = (p.tools || []).map(t => `<div class="spec-pill">🔧 ${t}</div>`).join("") || `<div class="spec-pill">No tools listed</div>`;
+      const addToolForm = `
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border); display:flex; gap:6px;">
+          <input type="text" id="addToolName_${cardKey}" placeholder="+ Add tool (e.g., Miter saw, Tape measure)..." onkeydown="if(event.key==='Enter') addToolToProject('${p.id}', '${cardKey}')" />
+          <button class="small success" onclick="addToolToProject('${p.id}', '${cardKey}')">➕ Add</button>
+        </div>`;
+
       const matsHTML = (p.materials || []).map((m, idx) => {
         const scaledQty = Math.ceil((Number(m.qty) || 1) * scale * 10) / 10;
         return `<div class="check-item">
@@ -1669,18 +1748,16 @@
             <span style="font-size:0.8rem; font-weight:700; color:#e9d5ff;">✨ AI Build Helper</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="small ai-btn" onclick="openAiModal('project_note', '${p.id}', 'Troubleshoot or ask AI about ${p.title.replace(/'/g, "")}')">✨ Ask AI</button>
-              <button class="small" onclick="launchGeminiHelper('${p.id}', 'alternatives')">💡 Material Alts</button>
-              <button class="small" onclick="launchGeminiHelper('${p.id}', 'codes')">📏 Code &amp; Safety</button>
+              <button class="small" onclick="openAiModal('project_alts', '${p.id}', 'Suggest cost-saving or higher-durability material alternatives for ${p.title.replace(/'/g, "")} (Vancouver, WA)')">💡 Material Alts</button>
+              <button class="small" onclick="openAiModal('project_codes', '${p.id}', 'Review ${p.title.replace(/'/g, "")} (${p.category}) for code compliance, GFCI rules, and PPE safety in Vancouver, WA')">📏 Code &amp; Safety</button>
             </div>
           </div>
 
           ${p.sourceUrl ? `<a class="yt-source-link" href="${p.sourceUrl}" target="_blank" rel="noopener">▶️ Open Source Video / Guide ↗</a>` : ""}
 
-          ${refStrip}
-
           <details>
             <summary>🛠️ Tools Required (${(p.tools || []).length}) <span>▾</span></summary>
-            <div class="details-content">${toolsHTML}</div>
+            <div class="details-content">${toolsHTML}${addToolForm}</div>
           </details>
 
           <details>
@@ -1747,6 +1824,24 @@
       </div>`;
   }
 
+  function addToolToProject(projId, cardKey) {
+    const p = projects.find(x => x.id === projId);
+    if (!p) return;
+    const inp = document.getElementById(`addToolName_${cardKey}`);
+    const name = inp?.value.trim();
+    if (!name) { showToast("Enter a tool name first."); return; }
+    if (!Array.isArray(p.tools)) p.tools = [];
+    p.tools.push(name);
+    inp.value = "";
+    saveState(); renderProjects(); showToast(`Added tool: ${name}`);
+  }
+  function deleteToolFromProject(projId, idx) {
+    const p = projects.find(x => x.id === projId);
+    if (!p || !Array.isArray(p.tools)) return;
+    p.tools.splice(idx, 1);
+    saveState(); renderProjects(); showToast("Removed tool");
+  }
+
   function addMaterialToProject(projId, cardKey) {
     const p = projects.find(x => x.id === projId);
     if (!p) return;
@@ -1773,19 +1868,36 @@
     saveState(); renderCategories(); renderProjects(); showToast(`Deleted "${removed.title}"`, true);
   }
 
-  // Calculators (with Front/Back/Both presets)
+  // Mulch, Bark & Gravel Estimator with saved Front / Back / Both presets + dynamic highlight
   function setYardPreset(zone) {
+    const btnF = document.getElementById("mulchBtnFront");
+    const btnB = document.getElementById("mulchBtnBack");
+    const btnBoth = document.getElementById("mulchBtnBoth");
+    if (btnF) btnF.classList.toggle("primary", zone === "front");
+    if (btnB) btnB.classList.toggle("primary", zone === "back");
+    if (btnBoth) btnBoth.classList.toggle("primary", zone === "both");
+
     const lEl = document.getElementById("calcL_yardTab");
     const wEl = document.getElementById("calcW_yardTab");
     const dEl = document.getElementById("calcD_yardTab");
-    if (!lEl || !wEl) return;
-    if (zone === "front") { lEl.value = 22; wEl.value = 22; }
-    else if (zone === "back") { lEl.value = 24; wEl.value = 16; }
-    else if (zone === "both") { lEl.value = 868; wEl.value = 1; }
-    if (!dEl.value) dEl.value = 2;
-    runYardCalc("yardTab");
+    const resEl = document.getElementById("calcRes_yardTab");
+    if (!lEl || !wEl || !resEl) return;
+
+    if (zone === "front") {
+      lEl.value = 22; wEl.value = 22; dEl.value = 1;
+      resEl.innerHTML = `🏡 <strong>Front Yard Preset (484 sq ft):</strong><br/>• Bark Dust / Mulch: <strong>1.5 cu. yds</strong> (40 cu ft / <strong>20 bags</strong> of 2 cu.ft.)`;
+    } else if (zone === "back") {
+      lEl.value = 24; wEl.value = 16; dEl.value = 2.6;
+      resEl.innerHTML = `🌳 <strong>Backyard Preset (384 sq ft):</strong><br/>• Bark Dust / Mulch: <strong>3.0 cu. yds</strong> (84 cu ft / <strong>42 bags</strong> of 2 cu.ft.)`;
+    } else if (zone === "both") {
+      lEl.value = 868; wEl.value = 1; dEl.value = 1.7;
+      resEl.innerHTML = `📦 <strong>Both Yards Preset (868 sq ft):</strong><br/>• Bark Dust / Mulch: <strong>4.5 cu. yds</strong> (124 cu ft / <strong>62 bags</strong> of 2 cu.ft.)`;
+    }
   }
   function runYardCalc(key) {
+    document.getElementById("mulchBtnFront")?.classList.remove("primary");
+    document.getElementById("mulchBtnBack")?.classList.remove("primary");
+    document.getElementById("mulchBtnBoth")?.classList.remove("primary");
     const L = parseFloat(document.getElementById(`calcL_${key}`)?.value) || 0;
     const W = parseFloat(document.getElementById(`calcW_${key}`)?.value) || 0;
     const D = parseFloat(document.getElementById(`calcD_${key}`)?.value) || 0;
@@ -1804,7 +1916,6 @@
     document.getElementById(`wfRes_${key}`).innerHTML = `Target Flow: <strong>${(weir * 100).toLocaleString()}–${(weir * 150).toLocaleString()} GPH</strong> @ ~${(head + 1.5).toFixed(1)} ft TDH<br/>• Min 12V Transformer: <strong>${xformer}W</strong>`;
   }
 
-  // Clipboard helpers
   function copyTextSafe(text, toastMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => showToast(toastMsg)).catch(() => fallbackCopy(text, toastMsg));
@@ -1841,7 +1952,6 @@
     copyTextSafe(`PROJECT: ${p.title}\nNOTES: ${p.notes || ""}`, "Copied build guide!");
   }
 
-  // Worker Import (with live progress bar, duplicate protection & YouTube thumbnail)
   function normalizeImportInput(rawText) {
     let cleaned = (rawText || "").trim();
     const mdMatch = cleaned.match(/\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/i);
@@ -1883,8 +1993,7 @@
       if (fakePct < 88) {
         fakePct += Math.floor(Math.random() * 10) + 4;
         if (fakePct > 88) fakePct = 88;
-        const msg = fakePct < 45 ? "Reading video / notes..." : (fakePct < 75 ? "Building materials & steps..." : "Formatting project card...");
-        setImportProgress(true, msg, fakePct);
+        setImportProgress(true, fakePct < 45 ? "Reading video / notes..." : (fakePct < 75 ? "Building materials & steps..." : "Formatting project card..."), fakePct);
       }
     }, 650);
     showToast("Importing project...");
@@ -1896,19 +2005,14 @@
       const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "";
       const newProj = applyGarageStockMatch({ id: `proj_${Date.now()}`, status: "Planned", scale: 1, notes: "", thumbUrl, ...data });
       const isDup = projects.some(p => (newProj.sourceUrl && p.sourceUrl === newProj.sourceUrl) || (p.title.toLowerCase().trim() === (newProj.title || "").toLowerCase().trim()));
-      if (isDup) {
-        setImportProgress(false);
-        showToast(`Already saved: ${newProj.title}`);
-        return;
-      }
+      if (isDup) { setImportProgress(false); showToast(`Already saved: ${newProj.title}`); return; }
       projects.unshift(newProj);
       saveState(); renderCategories(); renderProjects();
       setImportProgress(true, "Complete!", 100);
       setTimeout(() => setImportProgress(false), 1200);
       showToast(`Imported: ${data.title}`);
     } catch (err) {
-      setImportProgress(false);
-      showToast("Worker unreachable — check Worker URL in Code tab.");
+      setImportProgress(false); showToast("Worker unreachable — check Worker URL in Code tab.");
     } finally {
       clearInterval(_importProgTimer);
       isImporting = false;
@@ -1940,7 +2044,6 @@
     return proj;
   }
 
-  // Voice & Manual Entry
   let speechRec = null;
   function toggleVoiceDictation() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1981,7 +2084,6 @@
     saveState(); renderCategories(); renderProjects(); closeManualModal(); showToast(`Saved: ${title}`);
   }
 
-  // Codespace
   function saveWorkerUrl() { workerUrl = document.getElementById("csWorkerUrl").value.trim().replace(/\/$/, ""); localStorage.setItem("jeff_project_box_worker_url", workerUrl); showToast("Saved Worker URL"); }
   function saveGarageStock() { garageStock = document.getElementById("csGarageStock").value.split(",").map(s => s.trim()).filter(Boolean); localStorage.setItem("jeff_project_box_garage_stock", JSON.stringify(garageStock)); showToast("Saved Garage Stock"); }
   function loadAllJson() { document.getElementById("csEditor").value = JSON.stringify(projects, null, 2); }
@@ -2016,7 +2118,6 @@
     document.getElementById("backupWarning").style.display = "none"; showToast("Downloaded backup!");
   }
 
-  // To-Do Logic
   function initTodoSelects() {
     const addSel = document.getElementById("newTodoCat");
     const filtSel = document.getElementById("todoFilterCat");
@@ -2028,7 +2129,15 @@
     const inp = document.getElementById("newTodoText");
     const text = inp.value.trim();
     if (!text) { showToast("Enter a task first."); return; }
-    todos.unshift({ id: `td_${Date.now()}`, text, category: document.getElementById("newTodoCat").value, priority: document.getElementById("newTodoPrio").value, done: false, remindAt: "" });
+    todos.unshift({
+      id: `td_${Date.now()}`,
+      text,
+      category: document.getElementById("newTodoCat").value,
+      priority: document.getElementById("newTodoPrio").value,
+      season: document.getElementById("newTodoSeason")?.value || "",
+      done: false,
+      remindAt: ""
+    });
     inp.value = ""; saveTodos(); renderTodos(); showToast("Added to To-Do list!");
   }
   function toggleTodoDone(id) {
@@ -2085,7 +2194,7 @@
     list.innerHTML = archived.map(t => `
       <div class="todo-item done-item">
         <div class="todo-top">
-          <input type="checkbox" class="outline-check" ${checkedArchiveIds.has(t.id) ? "checked" : ""} onchange="toggleArchiveCheck('${t.id}')" title="Check to select for deletion" />
+          <input type="checkbox" class="outline-check" ${checkedArchiveIds.has(t.id) ? "checked" : ""} onchange="toggleArchiveCheck('${t.id}')" />
           <div style="flex:1; min-width:0;">
             <div class="todo-text" style="text-decoration:line-through; color:var(--muted); font-size:1.05rem;">${t.text}</div>
             <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">${t.category}${t.archivedAt ? ` · ${t.archivedAt}` : ""}</div>
@@ -2134,10 +2243,16 @@
     const pFilt = document.getElementById("todoFilterPrio")?.value || "ALL";
     const cFilt = document.getElementById("todoFilterCat")?.value || "ALL";
     const list = document.getElementById("todoList"); if (!list) return;
-    const visible = todos.filter(t => !t.done && (pFilt === "ALL" || (t.priority || "none") === pFilt) && (cFilt === "ALL" || t.category === cFilt));
+    const visible = todos.filter(t =>
+      !t.done &&
+      (pFilt === "ALL" || (t.priority || "none") === pFilt) &&
+      (cFilt === "ALL" || t.category === cFilt) &&
+      (activeSeasonFilter === "ALL" || t.season === activeSeasonFilter)
+    );
     if (!visible.length) { list.innerHTML = `<div class="section-box" style="text-align:center; color:var(--muted);">No active tasks match.</div>`; return; }
 
     const prioLabels = { none: "No Color", high: "🔴 HIGH", normal: "🟡 NORMAL", low: "🔵 LOW" };
+    const seasonEmoji = { Spring: "🌸", Summer: "☀️", Fall: "🍂", Winter: "❄️" };
     list.innerHTML = visible.map(t => {
       const pKey = t.priority || "none";
       const isTodoOpen = expandedTodoId === t.id;
@@ -2146,7 +2261,10 @@
         <div class="todo-top">
           <span class="drag-handle" title="Drag to reorder" onpointerdown="startTouchDrag(event, 'todo', '${t.id}')">⠿</span>
           <input type="checkbox" class="outline-check" onchange="toggleTodoDone('${t.id}')" />
-          <div class="todo-text" onclick="toggleTodoExpand('${t.id}')">${t.text}</div>
+          <div class="todo-text" onclick="toggleTodoExpand('${t.id}')">
+            ${t.text}
+            ${t.season ? `<span class="season-badge">${seasonEmoji[t.season] || ""} ${t.season}</span>` : ""}
+          </div>
           <button class="todo-expand-btn" onclick="toggleTodoExpand('${t.id}')" title="Task Options">${isTodoOpen ? "▴" : "▾"}</button>
         </div>
         ${isTodoOpen ? `
@@ -2154,6 +2272,13 @@
           <div class="todo-meta">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <button class="prio-pill ${pKey}" onclick="cycleTodoPriority('${t.id}')">${prioLabels[pKey]}</button>
+              <select style="width:auto; padding:4px 7px; font-size:0.75rem;" onchange="setTodoSeason('${t.id}', this.value)">
+                <option value="" ${!t.season ? "selected" : ""}>No Season</option>
+                <option value="Spring" ${t.season === "Spring" ? "selected" : ""}>🌸 Spring</option>
+                <option value="Summer" ${t.season === "Summer" ? "selected" : ""}>☀️ Summer</option>
+                <option value="Fall" ${t.season === "Fall" ? "selected" : ""}>🍂 Fall</option>
+                <option value="Winter" ${t.season === "Winter" ? "selected" : ""}>❄️ Winter</option>
+              </select>
               <span style="font-size:0.75rem; color:var(--muted);">${t.category}</span>
             </div>
             <div class="todo-actions">
@@ -2179,21 +2304,12 @@
     }).join("");
   }
 
-  // Steps & Gemini helper
   function toggleProjectStep(id, sKey) {
     const p = projects.find(x => x.id === id); if (!p) return;
     if (!p.completedSteps) p.completedSteps = [];
     const idx = p.completedSteps.indexOf(sKey);
     if (idx >= 0) p.completedSteps.splice(idx, 1); else p.completedSteps.push(sKey);
     saveState(); renderProjects();
-  }
-  function launchGeminiHelper(id, mode) {
-    const p = projects.find(x => x.id === id); if (!p) return;
-    const prompt = mode === "alternatives"
-      ? `For "${p.title}", suggest cost-saving or higher-durability material alternatives available at Home Depot / Lowe's.`
-      : `Review "${p.title}" (${p.category}) in Vancouver, WA for code compliance, GFCI rules, and PPE safety.`;
-    copyTextSafe(prompt, "Prompt copied! Opening Gemini...");
-    window.open(`https://gemini.google.com/app?q=${encodeURIComponent(prompt)}`, "_blank", "noopener");
   }
 
   // Camera + Gallery Photo Chooser
@@ -2232,9 +2348,24 @@
         } else if (type === "todo") {
           const t = todos.find(x => x.id === id);
           if (t) { if (!t.photos) t.photos = []; t.photos.push({ dataUrl, addedAt: Date.now() }); saveTodos(); renderTodos(); showToast("Photo added to task!"); }
+        } else if (type === "new_plant") {
+          draftPlantPhoto = dataUrl;
+          document.getElementById("newPlantPhotoPreview").src = dataUrl;
+          document.getElementById("newPlantPhotoPreviewWrap").style.display = "flex";
+          showToast("Plant photo ready — tap ✨ AI Identify Plant!");
         } else if (type === "plant") {
           const pl = yardPlants.find(x => x.id === id);
           if (pl) { pl.photo = dataUrl; saveYardPlants(); renderYardView(); showToast("Plant thumbnail updated!"); }
+        } else if (type === "lawn_photo") {
+          lawnState.photo = dataUrl; saveLawnState();
+          document.getElementById("lawnPhotoPreview").src = dataUrl;
+          document.getElementById("lawnPhotoPreviewWrap").style.display = "flex";
+          showToast("Lawn photo ready — tap ✨ AI Lawn Diagnosis!");
+        } else if (type === "soil_photo") {
+          lawnState.soilPhoto = dataUrl; saveLawnState();
+          document.getElementById("soilPhotoPreview").src = dataUrl;
+          document.getElementById("soilPhotoPreviewWrap").style.display = "flex";
+          showToast("Soil test photo saved!");
         } else if (type === "fish") {
           const f = fishInventory.find(x => x.id === id);
           if (f) { f.photo = dataUrl; saveFishInventory(); renderYardView(); showToast("Fish thumbnail updated!"); }
@@ -2264,13 +2395,21 @@
   function openPhotoModal(src) { document.getElementById("photoModalImg").src = src; document.getElementById("photoModal").style.display = "flex"; }
   function closePhotoModal() { document.getElementById("photoModal").style.display = "none"; }
 
-  // In-App AI Assistant Modal
-  let aiContext = { type: "", id: null, lastAnswer: "" };
+  // In-App AI Assistant Modal (supports Structured JSON auto-fill + Vision!)
+  let aiContext = { type: "", id: null, lastAnswer: "", lastStructured: null };
   function openAiModal(type, id, label) {
-    aiContext = { type, id, lastAnswer: "" };
-    document.getElementById("aiModalTitle").textContent = type === "plant_id" ? "✨ AI Plant Identifier" : (type === "fish_health" ? "✨ AI Fish Health & Diagnosis" : (type === "water_quality" ? "✨ AI Water Quality Troubleshooter" : "✨ Ask AI Assistant"));
+    aiContext = { type, id, lastAnswer: "", lastStructured: null };
+    const titleMap = {
+      plant_id: "✨ AI Plant Identifier (Zone 8b)",
+      fish_health: "✨ AI Fish Health & Diagnosis",
+      lawn_support: "✨ AI Lawn Diagnosis (Zone 8b)",
+      water_quality: "✨ AI Water Quality Troubleshooter",
+      project_alts: "✨ AI Material Alternatives",
+      project_codes: "✨ AI Code & Safety Review"
+    };
+    document.getElementById("aiModalTitle").textContent = titleMap[type] || "✨ Ask AI Assistant";
     document.getElementById("aiContextLabel").textContent = label || "Ask a question:";
-    document.getElementById("aiPromptInput").value = "";
+    document.getElementById("aiPromptInput").value = label || "";
     document.getElementById("aiResponseBox").style.display = "none";
     document.getElementById("aiApplyRow").style.display = "none";
     document.getElementById("aiModal").style.display = "flex";
@@ -2278,7 +2417,14 @@
   function closeAiModal() { document.getElementById("aiModal").style.display = "none"; }
   async function runInAppAi() {
     const q = document.getElementById("aiPromptInput").value.trim();
-    if (!q) { showToast("Enter a question first."); return; }
+    const structuredTypes = ["project_note", "project_new", "project_alts", "project_codes", "plant_id", "plant_item", "fish_health", "lawn_support"];
+    const isStructured = structuredTypes.includes(aiContext.type);
+    let imageDataUrl = "";
+    if (aiContext.type === "plant_id" && draftPlantPhoto) imageDataUrl = draftPlantPhoto;
+    else if (aiContext.type === "fish_health" && aiContext.id === "draft" && draftFishPhoto) imageDataUrl = draftFishPhoto;
+    else if (aiContext.type === "lawn_support" && lawnState.photo) imageDataUrl = lawnState.photo;
+
+    if (!q && !imageDataUrl) { showToast("Enter a question or attach a photo first."); return; }
     const box = document.getElementById("aiResponseBox");
     box.style.display = "block";
     box.textContent = "Thinking...";
@@ -2286,12 +2432,19 @@
       const res = await fetch(`${workerUrl}/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: aiContext.type, question: q })
+        body: JSON.stringify({
+          type: aiContext.type,
+          question: q,
+          imageDataUrl,
+          structured: isStructured,
+          context: { pondGallons: pondSpecs.gallons || 900, frontSqFt: 484, backSqFt: 384 }
+        })
       });
       if (res.ok) {
         const data = await res.json();
-        aiContext.lastAnswer = data.answer || JSON.stringify(data, null, 2);
-        box.textContent = aiContext.lastAnswer;
+        aiContext.lastStructured = data.structured || null;
+        aiContext.lastAnswer = data.answer || (data.structured ? data.structured.summary : JSON.stringify(data, null, 2));
+        box.textContent = data.structured ? JSON.stringify(data.structured, null, 2) : aiContext.lastAnswer;
         document.getElementById("aiApplyRow").style.display = "flex";
         return;
       }
@@ -2306,34 +2459,68 @@
     window.open(`https://gemini.google.com/app?q=${encodeURIComponent(q)}`, "_blank", "noopener");
   }
   function applyAiAnswerToTarget() {
+    const s = aiContext.lastStructured;
     const ans = aiContext.lastAnswer;
-    if (!ans) return;
-    if (aiContext.type === "plant_item" && aiContext.id) {
-      const pl = yardPlants.find(x => x.id === aiContext.id);
-      if (pl) { pl.care = ans.slice(0, 220); saveYardPlants(); renderYardView(); showToast("Auto-filled into plant care notes!"); }
+    if (!s && !ans) return;
+
+    if (["project_note", "project_alts", "project_codes"].includes(aiContext.type) && aiContext.id) {
+      const p = projects.find(x => x.id === aiContext.id);
+      if (p) {
+        if (s) {
+          if (Array.isArray(s.tools)) { if (!p.tools) p.tools = []; s.tools.forEach(t => { if (!p.tools.includes(t)) p.tools.push(t); }); }
+          if (Array.isArray(s.materials)) { if (!p.materials) p.materials = []; s.materials.forEach((m, i) => p.materials.push({ id: `mai_${Date.now()}_${i}`, qty: m.qty || 1, unit: m.unit || "pcs", name: m.name, specs: m.specs || "", owned: false })); }
+          if (Array.isArray(s.phases)) { if (!p.phases) p.phases = []; s.phases.forEach(ph => p.phases.push(ph)); }
+          if (s.summary) p.notes = (p.notes ? p.notes + "\n" : "") + s.summary;
+          showToast("Slotted tools, materials & steps into project!");
+        } else {
+          p.notes = (p.notes ? p.notes + "\n" : "") + ans;
+          showToast("Added AI note to project!");
+        }
+        saveState(); renderProjects();
+      }
     } else if (aiContext.type === "plant_id") {
-      document.getElementById("newPlantCare").value = ans.slice(0, 220);
+      if (s) {
+        document.getElementById("newPlantName").value = s.name || "";
+        document.getElementById("newPlantWater").value = s.water || "";
+        document.getElementById("newPlantCare").value = [s.pruning ? `Pruning: ${s.pruning}` : "", s.fertilize ? `Fertilize: ${s.fertilize}` : "", s.care || ""].filter(Boolean).join(" | ");
+      } else {
+        document.getElementById("newPlantCare").value = ans.slice(0, 220);
+      }
       showToast("Auto-filled into Add Plant form!");
-    } else if (aiContext.type === "fish_health" && aiContext.id && aiContext.id !== "draft") {
-      const f = fishInventory.find(x => x.id === aiContext.id);
-      if (f) { f.notes = ans.slice(0, 240); saveFishInventory(); renderYardView(); showToast("Auto-filled into fish health notes!"); }
-    } else if (aiContext.type === "fish_health" && aiContext.id === "draft") {
-      document.getElementById("newFishNotes").value = ans.slice(0, 240);
-      showToast("Auto-filled into new fish notes!");
+    } else if (aiContext.type === "plant_item" && aiContext.id) {
+      const pl = yardPlants.find(x => x.id === aiContext.id);
+      if (pl) {
+        if (s) { pl.water = s.water || pl.water; pl.care = [s.pruning, s.fertilize, s.care].filter(Boolean).join(" | "); }
+        else pl.care = ans.slice(0, 220);
+        saveYardPlants(); renderYardView(); showToast("Updated plant care info!");
+      }
+    } else if (aiContext.type === "fish_health") {
+      const textOut = s ? `${s.disease || ""} — ${s.action || s.summary || ""}` : ans.slice(0, 240);
+      if (aiContext.id === "draft") {
+        if (s && s.name) document.getElementById("newFishName").value = s.name;
+        document.getElementById("newFishNotes").value = textOut;
+      } else {
+        const f = fishInventory.find(x => x.id === aiContext.id);
+        if (f) { f.notes = textOut; saveFishInventory(); renderYardView(); }
+      }
+      showToast("Auto-filled fish diagnosis!");
+    } else if (aiContext.type === "lawn_support") {
+      const box = document.getElementById("lawnDiagnosisBox");
+      if (box) {
+        box.style.display = "block";
+        box.innerHTML = s ? `<strong>${s.issue || "Lawn Advice"}</strong><br/>${s.schedule || ""}<br/>${s.productQty || ""}<br/>${s.action || ""}` : ans;
+      }
+      showToast("Auto-filled Lawn Support diagnosis!");
     } else if (aiContext.type === "pond_specs") {
       pondSpecs.desc = (pondSpecs.desc ? pondSpecs.desc + " | " : "") + ans.slice(0, 200);
       savePondSpecsState(); renderYardView(); showToast("Auto-filled into Pond specs!");
     } else if (aiContext.type === "water_quality") {
       document.getElementById("wqResult").textContent = ans.slice(0, 320);
       showToast("Auto-filled into Water Quality box!");
-    } else if (aiContext.type === "project_note" && aiContext.id) {
-      const p = projects.find(x => x.id === aiContext.id);
-      if (p) { p.notes = (p.notes ? p.notes + "\n" : "") + ans; saveState(); renderProjects(); showToast("Auto-filled into project notes!"); }
     }
     closeAiModal();
   }
 
-  // Notifications & Calendar Reminders
   function updateNotifBtnLabel() {
     const btn = document.getElementById("notifPermBtn");
     if (!btn || !("Notification" in window)) return;
@@ -2360,7 +2547,6 @@
     const a = document.createElement("a"); a.href = url; a.download = `reminder-${t.id}.ics`; a.click(); URL.revokeObjectURL(url);
   }
 
-  // Live Physical Touch Drag-and-Drop
   let dragState = null;
   function startTouchDrag(e, type, id) {
     if (e.button !== undefined && e.button !== 0) return;
@@ -2440,12 +2626,14 @@
     const panelMap = [
       ["quickAddPanel", "toggleQuickAddBtn"],
       ["todoFilterPanel", "toggleTodoFilterBtn"],
+      ["seasonalTabsPanel", "toggleSeasonalTabsBtn"],
       ["maintTrackerPanel", "toggleMaintBtn"],
       ["specVaultPanel", "toggleSpecVaultBtn"],
       ["importPanel", "toggleImportBtn"],
       ["browsePanel", "toggleBrowseBtn"],
       ["addPlantPanel", "toggleAddPlantBtn"],
       ["plantInvPanel", "togglePlantInvBtn"],
+      ["lawnSupportPanel", "toggleLawnSupportBtn"],
       ["yardAppLogPanel", "toggleYardAppLogBtn"],
       ["pondCommandPanel", "togglePondCommandBtn"],
       ["mulchCalcPanel", "toggleMulchCalcBtn"],
