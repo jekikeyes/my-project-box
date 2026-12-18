@@ -16,7 +16,6 @@
       --surface-alt: #161b22;
       --card-inner: #080b10;
       --border: #262c36;
-      /* Soft, easy-on-the-eyes warm sage-slate text for true black theme */
       --text: #dce6e0;
       --muted: #8fa197;
       --accent: #38bdf8;
@@ -219,7 +218,6 @@
     .pond-hero-img img { width: 100%; height: 100%; object-fit: cover; }
 
     .ai-photo-preview { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
-    /* Recurring maintenance & log badges */
     .status-badge { padding: 3px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
     .status-badge.ok { background: rgba(34,197,94,0.16); color: var(--green); border: 1px solid rgba(34,197,94,0.4); }
     .status-badge.due { background: rgba(245,158,11,0.18); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); }
@@ -229,6 +227,15 @@
     .maint-actions { display: flex; gap: 6px; align-items: center; }
     .log-row { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 0.88rem; }
     .backup-warn { background: rgba(245,158,11,0.15); border: 1px solid var(--amber); color: var(--amber); padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Import progress bar, tab reset bars, and clickable YouTube source link */
+    .import-progress-wrap { display: none; margin-top: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .import-progress-text { font-size: 0.8rem; color: var(--accent); font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .import-progress-bar { width: 100%; height: 6px; background: var(--surface-alt); border-radius: 99px; overflow: hidden; }
+    .import-progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.35s ease; border-radius: 99px; }
+    .tab-reset-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; }
+    .yt-source-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; color: var(--accent); text-decoration: none; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); padding: 6px 10px; border-radius: 8px; margin-bottom: 10px; }
+
     .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--accent); color: var(--text); padding: 10px 14px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; z-index: 999; display: none; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.65); max-width: 92vw; text-align: center; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.86); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 920; }
     .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; }
@@ -251,12 +258,17 @@
 <div class="top-tabs">
   <button class="top-tab active" id="tabTodos" onclick="switchTopTab('todos')">✅ To-Do (<span id="todoTabCount">0</span>)</button>
   <button class="top-tab" id="tabProjects" onclick="switchTopTab('projects')">📋 Projects</button>
-  <button class="top-tab" id="tabYard" onclick="switchTopTab('yard')">🌿 Yard & Pond</button>
+  <button class="top-tab" id="tabYard" onclick="switchTopTab('yard')">🌿 Yard &amp; Pond</button>
   <button class="top-tab" id="tabCodespace" onclick="switchTopTab('codespace')">&lt;/&gt; Code</button>
 </div>
 
 <!-- TO-DO TAB -->
 <div id="todosView" style="display:block;">
+  <div class="tab-reset-bar">
+    <span style="font-size:0.74rem; color:var(--muted); font-weight:700;">Tap any open panel to collapse</span>
+    <button class="small" onclick="collapseAllInTab('todos')">↺ Reset / Collapse All</button>
+  </div>
+
   <div class="sub-tabs">
     <button class="sub-tab active" id="subTabActiveTodos" onclick="switchTodoSubTab('active')">📋 Active Tasks (<span id="activeTodoSubCount">0</span>)</button>
     <button class="sub-tab" id="subTabArchiveTodos" onclick="switchTodoSubTab('archive')">📦 Archive (<span id="archiveTodoSubCount">0</span>)</button>
@@ -292,7 +304,7 @@
 
     <div class="section-box">
       <div class="section-header" onclick="toggleSection('todoFilterPanel', 'toggleTodoFilterBtn')">
-        <span>Filter & Priority Actions</span>
+        <span>Filter &amp; Priority Actions</span>
         <button class="small" id="toggleTodoFilterBtn" onclick="event.stopPropagation(); toggleSection('todoFilterPanel', 'toggleTodoFilterBtn')">Show ▾</button>
       </div>
       <div id="todoFilterPanel" style="display:none; margin-top:10px;">
@@ -317,7 +329,7 @@
 
     <div id="todoList"></div>
 
-    <!-- 1. Recurring "Due Soon / Overdue" Maintenance Tracker -->
+    <!-- Recurring Maintenance Tracker -->
     <div class="section-box" style="margin-top:12px;">
       <div class="section-header" onclick="toggleSection('maintTrackerPanel', 'toggleMaintBtn')">
         <span>🔁 Recurring Maintenance (<span id="maintDueBadge">0 Due</span>)</span>
@@ -340,10 +352,10 @@
       </div>
     </div>
 
-    <!-- 3. Home Receipt / Warranty / Spec Vault -->
+    <!-- Home Spec, Warranty & Receipt Vault -->
     <div class="section-box">
       <div class="section-header" onclick="toggleSection('specVaultPanel', 'toggleSpecVaultBtn')">
-        <span>🗄️ Home Spec, Warranty & Receipt Vault (<span id="vaultCountBadge">0</span>)</span>
+        <span>🗄️ Home Spec, Warranty &amp; Receipt Vault (<span id="vaultCountBadge">0</span>)</span>
         <button class="small" id="toggleSpecVaultBtn" onclick="event.stopPropagation(); toggleSection('specVaultPanel', 'toggleSpecVaultBtn')">Show ▾</button>
       </div>
       <div id="specVaultPanel" style="display:none; margin-top:10px;">
@@ -371,7 +383,7 @@
   <div id="archiveTodosSubView" style="display:none;">
     <div class="section-box">
       <div class="section-header" style="cursor:default;">
-        <span>📦 Completed & Archived Tasks</span>
+        <span>📦 Completed &amp; Archived Tasks</span>
         <span style="font-size:0.74rem; color:var(--green);">Check boxes to approve delete</span>
       </div>
       <div class="search-bar">
@@ -385,10 +397,20 @@
     </div>
     <div id="archiveTodoList"></div>
   </div>
+
+  <div class="tab-reset-bar" style="margin-top:12px;">
+    <span style="font-size:0.74rem; color:var(--muted);">End of To-Do tab</span>
+    <button class="small" onclick="collapseAllInTab('todos')">↺ Reset / Collapse All</button>
+  </div>
 </div>
 
 <!-- PROJECTS TAB -->
 <div id="projectsView" style="display:none;">
+  <div class="tab-reset-bar">
+    <span style="font-size:0.74rem; color:var(--muted); font-weight:700;">Tap any open panel to collapse</span>
+    <button class="small" onclick="collapseAllInTab('projects')">↺ Reset / Collapse All</button>
+  </div>
+
   <div class="section-box">
     <div class="section-header" onclick="toggleSection('importPanel', 'toggleImportBtn')">
       <span>Manual Entry / Import Project</span>
@@ -400,19 +422,28 @@
         <input type="url" id="importUrlInput" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." />
       </div>
       <div class="btn-row" style="margin-top:6px; margin-bottom:10px;">
-        <button class="primary" id="importUrlBtn" onclick="importFromUrlInput()">⚡ Auto-Fill & Save Project</button>
+        <button class="primary" id="importUrlBtn" onclick="importFromUrlInput()">⚡ Auto-Fill &amp; Save Project</button>
         <button onclick="pasteFromClipboard()">📋 Paste from Clipboard</button>
         <button onclick="openManualModal()">➕ Manual Entry</button>
         <button class="ai-btn" onclick="openAiModal('project_new', null, 'Ask AI to design or answer a project question')">✨ Ask AI</button>
       </div>
       <div class="form-group" style="margin-bottom:4px;">
-        <label>🎙️ Voice Dictation or Pasted Notes → Auto-Extract Tools, Materials & Steps</label>
+        <label>🎙️ Voice Dictation or Pasted Notes → Auto-Extract Tools, Materials &amp; Steps</label>
         <div style="display:flex; gap:6px; align-items:flex-start;">
           <textarea id="voiceTextInput" rows="3" placeholder="Tap mic button or use keyboard voice dictation to describe materials, quantities, tools, and steps..."></textarea>
           <button class="small" id="voiceDictateBtn" style="flex-shrink:0; padding:10px;" onclick="toggleVoiceDictation()" title="Speak Project Details">🎙️ Speak</button>
         </div>
         <div class="btn-row" style="margin-top:6px;">
-          <button class="success small" id="extractVoiceBtn" onclick="extractFromVoiceOrText()">✨ Gather Materials, Tools & Steps</button>
+          <button class="success small" id="extractVoiceBtn" onclick="extractFromVoiceOrText()">✨ Gather Materials, Tools &amp; Steps</button>
+        </div>
+        <div class="import-progress-wrap" id="importProgressWrap">
+          <div class="import-progress-text">
+            <span id="importProgressLabel">Starting import...</span>
+            <span id="importProgressPct">10%</span>
+          </div>
+          <div class="import-progress-bar">
+            <div class="import-progress-fill" id="importProgressFill"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -420,7 +451,7 @@
 
   <div class="section-box">
     <div class="section-header" onclick="toggleBrowse()">
-      <span>Search & Categories</span>
+      <span>Search &amp; Categories</span>
       <button class="small" id="toggleBrowseBtn" onclick="event.stopPropagation(); toggleBrowse()">Show ▾</button>
     </div>
     <div id="browsePanel" style="display:none;">
@@ -441,10 +472,19 @@
   </div>
 
   <div id="projectList"></div>
+
+  <div class="tab-reset-bar" style="margin-top:12px;">
+    <span style="font-size:0.74rem; color:var(--muted);">End of Projects tab</span>
+    <button class="small" onclick="collapseAllInTab('projects')">↺ Reset / Collapse All</button>
+  </div>
 </div>
 
 <!-- YARD, PLANTS, POND & FISH TAB -->
 <div id="yardView" style="display:none;">
+  <div class="tab-reset-bar">
+    <span style="font-size:0.74rem; color:var(--muted); font-weight:700;">Tap any open panel to collapse</span>
+    <button class="small" onclick="collapseAllInTab('yard')">↺ Reset / Collapse All</button>
+  </div>
 
   <!-- 1. Collapsible Add Plant -->
   <div class="section-box">
@@ -473,7 +513,7 @@
   <!-- 2. Collapsible Yard & Plant Inventory -->
   <div class="section-box">
     <div class="section-header" onclick="toggleSection('plantInvPanel', 'togglePlantInvBtn')">
-      <span>🌿 My Yard & Plant Inventory (<span id="plantCountBadge">0</span>)</span>
+      <span>🌿 My Yard &amp; Plant Inventory (<span id="plantCountBadge">0</span>)</span>
       <button class="small" id="togglePlantInvBtn" onclick="event.stopPropagation(); toggleSection('plantInvPanel', 'togglePlantInvBtn')">Show ▾</button>
     </div>
     <div id="plantInvPanel" style="display:none; margin-top:10px;">
@@ -512,15 +552,15 @@
   <!-- 3. Collapsible Pond & Waterfall Command -->
   <div class="section-box">
     <div class="section-header" onclick="toggleSection('pondCommandPanel', 'togglePondCommandBtn')">
-      <span>💧 Pond & Waterfall Command</span>
+      <span>💧 Pond &amp; Waterfall Command</span>
       <button class="small" id="togglePondCommandBtn" onclick="event.stopPropagation(); toggleSection('pondCommandPanel', 'togglePondCommandBtn')">Show ▾</button>
     </div>
     <div id="pondCommandPanel" style="display:none; margin-top:10px;">
       <div class="pond-hero">
         <div class="pond-hero-img" id="pondHeroThumb" onclick="triggerPhotoChooser('pond_hero', 'main')" title="Tap to change pond photo">🌊</div>
         <div style="flex:1; min-width:0;">
-          <div style="font-weight:800; font-size:1rem; color:var(--text);" id="pondSpecTitle">My Backyard Pond & Waterfall</div>
-          <div style="font-size:0.8rem; color:var(--muted); margin-top:3px; line-height:1.4;" id="pondSpecSummary">Tap "Edit Specs" below to save exact gallons, pump GPH, filter, liner & lighting.</div>
+          <div style="font-weight:800; font-size:1rem; color:var(--text);" id="pondSpecTitle">My Backyard Pond &amp; Waterfall</div>
+          <div style="font-size:0.8rem; color:var(--muted); margin-top:3px; line-height:1.4;" id="pondSpecSummary">Tap "Edit Specs" below to save exact gallons, pump GPH, filter, liner &amp; lighting.</div>
           <div class="btn-row" style="margin-top:6px;">
             <button class="small" onclick="triggerPhotoChooser('pond_hero', 'main')">📷 Pond Photo</button>
             <button class="small" onclick="toggleSection('pondSpecsEdit', 'editPondSpecsBtn')" id="editPondSpecsBtn">✏️ Edit Specs</button>
@@ -543,7 +583,7 @@
       </div>
 
       <details>
-        <summary>🧪 Water Quality Troubleshooting & AI Support <span>▾</span></summary>
+        <summary>🧪 Water Quality Troubleshooting &amp; AI Support <span>▾</span></summary>
         <div class="details-content">
           <div class="calc-grid">
             <input type="number" id="wqPh" placeholder="pH (6.8–8.2)" step="0.1" />
@@ -575,14 +615,14 @@
       </details>
 
       <details>
-        <summary>🌊 Waterfall Flow (GPH) & 12V LED Transformer Calc <span>▾</span></summary>
+        <summary>🌊 Waterfall Flow (GPH) &amp; 12V LED Transformer Calc <span>▾</span></summary>
         <div class="details-content">
           <div class="calc-grid">
             <input type="number" id="wfWeir_yardTab" placeholder="Weir width (in)" step="1" oninput="runWaterCalc('yardTab')" />
             <input type="number" id="wfHead_yardTab" placeholder="Rise/TDH (ft)" step="0.5" oninput="runWaterCalc('yardTab')" />
             <input type="number" id="wfLed_yardTab" placeholder="LED Watts" step="3" oninput="runWaterCalc('yardTab')" />
           </div>
-          <div class="calc-result" id="wfRes_yardTab">Enter weir width (in), elevation rise (ft), and LED wattage for target GPH & transformer sizing.</div>
+          <div class="calc-result" id="wfRes_yardTab">Enter weir width (in), elevation rise (ft), and LED wattage for target GPH &amp; transformer sizing.</div>
         </div>
       </details>
     </div>
@@ -591,7 +631,7 @@
   <!-- 3b. Standalone Mulch, Bark & Gravel Cubic Yard Estimator -->
   <div class="section-box">
     <div class="section-header" onclick="toggleSection('mulchCalcPanel', 'toggleMulchCalcBtn')">
-      <span>🧮 Mulch, Bark & Gravel Estimator</span>
+      <span>🧮 Mulch, Bark &amp; Gravel Estimator</span>
       <button class="small" id="toggleMulchCalcBtn" onclick="event.stopPropagation(); toggleSection('mulchCalcPanel', 'toggleMulchCalcBtn')">Show ▾</button>
     </div>
     <div id="mulchCalcPanel" style="display:none; margin-top:10px;">
@@ -605,14 +645,14 @@
         <input type="number" id="calcW_yardTab" placeholder="Width (ft)" step="0.5" oninput="runYardCalc('yardTab')" />
         <input type="number" id="calcD_yardTab" placeholder="Depth (in)" step="0.5" value="2" oninput="runYardCalc('yardTab')" />
       </div>
-      <div class="calc-result" id="calcRes_yardTab">Tap Front / Back / Both above (or enter custom L × W ft) and Depth (in) for cu. yds & bags of bark dust.</div>
+      <div class="calc-result" id="calcRes_yardTab">Tap Front / Back / Both above (or enter custom L × W ft) and Depth (in) for cu. yds &amp; bags of bark dust.</div>
     </div>
   </div>
 
   <!-- 4. Collapsible Fish Inventory -->
   <div class="section-box">
     <div class="section-header" onclick="toggleSection('fishInvPanel', 'toggleFishInvBtn')">
-      <span>🐟 Fish Inventory & Health (<span id="fishCountBadge">0</span>)</span>
+      <span>🐟 Fish Inventory &amp; Health (<span id="fishCountBadge">0</span>)</span>
       <button class="small" id="toggleFishInvBtn" onclick="event.stopPropagation(); toggleSection('fishInvPanel', 'toggleFishInvBtn')">Show ▾</button>
     </div>
     <div id="fishInvPanel" style="display:none; margin-top:10px;">
@@ -623,12 +663,12 @@
         </div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
           <input type="text" id="newFishName" placeholder="Species / Name (e.g., Koi - Orange)" />
-          <input type="text" id="newFishCount" placeholder="Count & Size (e.g., 3x, ~8 in)" />
+          <input type="text" id="newFishCount" placeholder="Count &amp; Size (e.g., 3x, ~8 in)" />
         </div>
         <input type="text" id="newFishNotes" placeholder="Behavior, feeding, or health notes..." />
         <div class="btn-row" style="margin-top:2px;">
           <button class="small" onclick="triggerPhotoChooser('new_fish', 'draft')">📷 Photo / Camera</button>
-          <button class="ai-btn small" onclick="openAiModal('fish_health', 'draft', 'Identify fish species, skin disease, parasites & all troubles (sized for 900 gal pond)')">✨ AI Fish Diagnosis</button>
+          <button class="ai-btn small" onclick="openAiModal('fish_health', 'draft', 'Identify fish species, skin disease, parasites &amp; all troubles (sized for 900 gal pond)')">✨ AI Fish Diagnosis</button>
           <button class="success small" onclick="addFishItem()">➕ Save Fish</button>
         </div>
       </div>
@@ -636,6 +676,10 @@
     </div>
   </div>
 
+  <div class="tab-reset-bar" style="margin-top:12px;">
+    <span style="font-size:0.74rem; color:var(--muted);">End of Yard &amp; Pond tab</span>
+    <button class="small" onclick="collapseAllInTab('yard')">↺ Reset / Collapse All</button>
+  </div>
 </div>
 
 <!-- CODESPACE TAB -->
@@ -657,8 +701,10 @@
   </div>
 
   <div class="section-box">
-    <div class="section-header" style="cursor:default;"><span>JSON Backup & Bulk Editing Controls</span></div>
+    <div class="section-header" style="cursor:default;"><span>JSON Backup &amp; Bulk Editing Controls</span></div>
     <div class="btn-row">
+      <button class="small success" onclick="syncToCloud(true)">☁️ Save to Cloud</button>
+      <button class="small primary" onclick="restoreFromCloud()">☁️ Restore from Cloud</button>
       <button class="small" onclick="loadAllJson()">Load All Projects JSON</button>
       <button class="small" onclick="loadActiveJson()">Load Active/1st Project</button>
       <button class="small success" onclick="mergeEditorJson()">+ Merge JSON (Safe)</button>
@@ -666,6 +712,7 @@
       <button class="small" onclick="copyEditorJson()">📋 Copy</button>
       <button class="small" onclick="exportBackupFile()">💾 Export .json</button>
     </div>
+    <div id="cloudSyncStatus" style="font-size:0.76rem; color:var(--muted); margin-top:8px;">Cloud sync status: ready</div>
     <div class="backup-warn" id="backupWarning" style="display:none;">
       <span>⚠️ Over 14 days since your last JSON backup export.</span>
       <button class="small" onclick="exportBackupFile()">Backup Now</button>
@@ -684,7 +731,7 @@
     <h3>➕ New Project Entry</h3>
     <div class="form-group"><label>Project Title</label><input id="mTitle" placeholder="e.g. Cedar Planter Bench" /></div>
     <div class="form-group"><label>Category</label><select id="mCat"></select></div>
-    <div class="form-group"><label>Est. Cost & Time</label><div class="calc-grid-2"><input id="mCost" placeholder="$85" /><input id="mTime" placeholder="1 Weekend" /></div></div>
+    <div class="form-group"><label>Est. Cost &amp; Time</label><div class="calc-grid-2"><input id="mCost" placeholder="$85" /><input id="mTime" placeholder="1 Weekend" /></div></div>
     <div class="form-group"><label>Tools (one per line)</label><textarea id="mTools" rows="3" placeholder="Miter saw&#10;Brad nailer&#10;Orbital sander"></textarea></div>
     <div class="form-group"><label>Materials (qty | name | specs — one per line)</label><textarea id="mMaterials" rows="3" placeholder="4 | 2x4x8 Cedar | pressure-free&#10;1 | Exterior wood glue | 16 oz"></textarea></div>
     <div class="form-group"><label>Steps (one per line)</label><textarea id="mSteps" rows="4" placeholder="Cut legs to 18 inches&#10;Assemble frame with pocket screws&#10;Sand 120 grit and apply sealer"></textarea></div>
@@ -717,7 +764,7 @@
       <textarea id="aiPromptInput" rows="3" placeholder="Ask a question, describe symptoms, or paste details..."></textarea>
     </div>
     <div class="btn-row" style="margin-top:4px; margin-bottom:10px;">
-      <button class="primary" onclick="runInAppAi()">✨ Ask AI & Generate</button>
+      <button class="primary" onclick="runInAppAi()">✨ Ask AI &amp; Generate</button>
       <button class="small" onclick="openAiInGeminiApp()">↗ Open in Gemini</button>
       <button class="small" onclick="closeAiModal()">Close</button>
     </div>
@@ -829,12 +876,105 @@
   let isImporting = false;
   let lastDeleted = null;
 
-  function saveYardPlants() { localStorage.setItem("jeff_project_box_yard_plants_v1", JSON.stringify(yardPlants)); }
-  function savePondSpecsState() { localStorage.setItem("jeff_project_box_pond_specs_v1", JSON.stringify(pondSpecs)); }
-  function saveFishInventory() { localStorage.setItem("jeff_project_box_fish_v1", JSON.stringify(fishInventory)); }
-  function saveMaintenance() { localStorage.setItem("jeff_project_box_maint_v1", JSON.stringify(maintenanceItems)); }
-  function saveAppLog() { localStorage.setItem("jeff_project_box_applog_v1", JSON.stringify(appHistoryLog)); }
-  function saveSpecVault() { localStorage.setItem("jeff_project_box_vault_v1", JSON.stringify(specVault)); }
+  // Save helpers wired to Cloudflare KV Auto-Sync
+  function saveYardPlants() { localStorage.setItem("jeff_project_box_yard_plants_v1", JSON.stringify(yardPlants)); scheduleCloudAutoSave(); }
+  function savePondSpecsState() { localStorage.setItem("jeff_project_box_pond_specs_v1", JSON.stringify(pondSpecs)); scheduleCloudAutoSave(); }
+  function saveFishInventory() { localStorage.setItem("jeff_project_box_fish_v1", JSON.stringify(fishInventory)); scheduleCloudAutoSave(); }
+  function saveMaintenance() { localStorage.setItem("jeff_project_box_maint_v1", JSON.stringify(maintenanceItems)); scheduleCloudAutoSave(); }
+  function saveAppLog() { localStorage.setItem("jeff_project_box_applog_v1", JSON.stringify(appHistoryLog)); scheduleCloudAutoSave(); }
+  function saveSpecVault() { localStorage.setItem("jeff_project_box_vault_v1", JSON.stringify(specVault)); scheduleCloudAutoSave(); }
+
+  let _cloudSaveTimer = null;
+  function scheduleCloudAutoSave() {
+    clearTimeout(_cloudSaveTimer);
+    _cloudSaveTimer = setTimeout(() => syncToCloud(false), 1800);
+  }
+  async function syncToCloud(manual) {
+    const st = document.getElementById("cloudSyncStatus");
+    try {
+      const res = await fetch(`${workerUrl}/sync`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projects, todos, maintenanceItems, specVault, appHistoryLog, pondSpecs, yardPlants, fishInventory })
+      });
+      if (!res.ok) {
+        if (manual) showToast("Cloud sync unavailable — check PROJECT_BOX_KV binding.");
+        if (st) st.textContent = "Cloud sync status: KV binding not ready";
+        return;
+      }
+      const data = await res.json();
+      const timeStr = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString() : "just now";
+      if (st) st.textContent = `Cloud sync status: saved at ${timeStr}`;
+      if (manual) showToast("☁️ Saved all data to Cloud!");
+    } catch (_) {
+      if (manual) showToast("Cloud sync unreachable.");
+    }
+  }
+  async function restoreFromCloud() {
+    const st = document.getElementById("cloudSyncStatus");
+    try {
+      showToast("Checking Cloud backup...");
+      const res = await fetch(`${workerUrl}/sync`);
+      if (!res.ok) { showToast("Cloud restore unavailable."); return; }
+      const data = await res.json();
+      if (data.empty || !data.state) { showToast("No cloud backup saved yet."); return; }
+      const s = data.state;
+      if (Array.isArray(s.projects) && s.projects.length) projects = s.projects;
+      if (Array.isArray(s.todos)) todos = s.todos;
+      if (Array.isArray(s.maintenanceItems)) maintenanceItems = s.maintenanceItems;
+      if (Array.isArray(s.specVault)) specVault = s.specVault;
+      if (Array.isArray(s.appHistoryLog)) appHistoryLog = s.appHistoryLog;
+      if (s.pondSpecs) pondSpecs = s.pondSpecs;
+      if (Array.isArray(s.yardPlants)) yardPlants = s.yardPlants;
+      if (Array.isArray(s.fishInventory)) fishInventory = s.fishInventory;
+      localStorage.setItem("jeff_project_box_data_v1", JSON.stringify(projects));
+      localStorage.setItem("jeff_project_box_todos_v1", JSON.stringify(todos));
+      localStorage.setItem("jeff_project_box_maint_v1", JSON.stringify(maintenanceItems));
+      localStorage.setItem("jeff_project_box_vault_v1", JSON.stringify(specVault));
+      localStorage.setItem("jeff_project_box_applog_v1", JSON.stringify(appHistoryLog));
+      localStorage.setItem("jeff_project_box_pond_specs_v1", JSON.stringify(pondSpecs));
+      localStorage.setItem("jeff_project_box_yard_plants_v1", JSON.stringify(yardPlants));
+      localStorage.setItem("jeff_project_box_fish_v1", JSON.stringify(fishInventory));
+      renderCategories(); renderProjects(); updateTodoBadge(); renderTodos(); renderArchiveTodos(); renderMaintenance(); renderVault(); renderAppLog(); renderYardView();
+      if (st) st.textContent = `Cloud sync status: restored from ${s.updatedAt ? new Date(s.updatedAt).toLocaleString() : "cloud"}`;
+      showToast("☁️ Restored all data from Cloud!");
+    } catch (_) {
+      showToast("Could not reach Cloud backup.");
+    }
+  }
+
+  function collapseAllInTab(tab) {
+    const map = {
+      todos: [
+        ["quickAddPanel", "toggleQuickAddBtn"],
+        ["todoFilterPanel", "toggleTodoFilterBtn"],
+        ["maintTrackerPanel", "toggleMaintBtn"],
+        ["specVaultPanel", "toggleSpecVaultBtn"]
+      ],
+      projects: [
+        ["importPanel", "toggleImportBtn"],
+        ["browsePanel", "toggleBrowseBtn"]
+      ],
+      yard: [
+        ["addPlantPanel", "toggleAddPlantBtn"],
+        ["plantInvPanel", "togglePlantInvBtn"],
+        ["yardAppLogPanel", "toggleYardAppLogBtn"],
+        ["pondCommandPanel", "togglePondCommandBtn"],
+        ["mulchCalcPanel", "toggleMulchCalcBtn"],
+        ["fishInvPanel", "toggleFishInvBtn"]
+      ]
+    };
+    (map[tab] || []).forEach(([pId, bId]) => {
+      const p = document.getElementById(pId);
+      const b = document.getElementById(bId);
+      if (p) p.style.display = "none";
+      if (b) b.textContent = "Show ▾";
+    });
+    if (tab === "projects") { expandedId = null; renderProjects(); }
+    if (tab === "todos") { expandedTodoId = null; renderTodos(); }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("Collapsed all panels");
+  }
 
   function toggleTheme() {
     document.body.classList.toggle("light-theme");
@@ -986,6 +1126,7 @@
   function saveTodos() {
     localStorage.setItem("jeff_project_box_todos_v1", JSON.stringify(todos));
     updateTodoBadge();
+    scheduleCloudAutoSave();
   }
   function updateTodoBadge() {
     const openCount = todos.filter(t => !t.done).length;
@@ -1012,6 +1153,7 @@
   function saveState() {
     localStorage.setItem("jeff_project_box_data_v1", JSON.stringify(projects));
     updateBadge();
+    scheduleCloudAutoSave();
   }
   function updateBadge() {
     document.getElementById("totalBadge").textContent = `${projects.length} Project${projects.length === 1 ? "" : "s"}`;
@@ -1136,7 +1278,7 @@
       if (pondSpecs.filter) parts.push(`Filter: ${pondSpecs.filter}`);
       if (pondSpecs.liner) parts.push(`Liner/Depth: ${pondSpecs.liner}`);
       if (pondSpecs.desc) parts.push(`<br/>${pondSpecs.desc}`);
-      specSummary.innerHTML = parts.length ? parts.join(" · ") : `Tap "Edit Specs" below to save exact gallons, pump GPH, filter, liner & lighting.`;
+      specSummary.innerHTML = parts.length ? parts.join(" · ") : `Tap "Edit Specs" below to save exact gallons, pump GPH, filter, liner &amp; lighting.`;
     }
     if (document.getElementById("pondGallonsInput")) document.getElementById("pondGallonsInput").value = pondSpecs.gallons || "";
     if (document.getElementById("pondPumpInput")) document.getElementById("pondPumpInput").value = pondSpecs.pump || "";
@@ -1212,10 +1354,10 @@
     const clarity = (document.getElementById("wqClarity").value || "").toLowerCase();
     const notes = [];
     if (!isNaN(ph) && (ph < 6.8 || ph > 8.4)) notes.push(`⚠️ pH (${ph}) is out of ideal 6.8–8.2 range.`);
-    if (!isNaN(nh3) && nh3 > 0) notes.push(`🚨 Ammonia (${nh3} ppm): Do a 20–30% water change & add ammonia binder.`);
-    if (!isNaN(no2) && no2 > 0) notes.push(`⚠️ Nitrite (${no2} ppm): Check bio-filter flow & reduce feeding.`);
+    if (!isNaN(nh3) && nh3 > 0) notes.push(`🚨 Ammonia (${nh3} ppm): Do a 20–30% water change &amp; add ammonia binder.`);
+    if (!isNaN(no2) && no2 > 0) notes.push(`⚠️ Nitrite (${no2} ppm): Check bio-filter flow &amp; reduce feeding.`);
     if (clarity.includes("green")) notes.push("🦠 Green water: Check UV clarifier bulb, shading, and nutrient runoff.");
-    if (clarity.includes("foam")) notes.push("🫧 Foam: Elevated dissolved organics—skim surface & rinse mechanical pads.");
+    if (clarity.includes("foam")) notes.push("🫧 Foam: Elevated dissolved organics—skim surface &amp; rinse mechanical pads.");
     document.getElementById("wqResult").innerHTML = notes.length ? notes.join("<br/>") : "✅ Entered readings look within normal range (or tap ✨ AI Troubleshoot for deeper advice).";
   }
 
@@ -1252,7 +1394,7 @@
     showToast(`Added ${name}!`);
   }
 
-  // Recurring Maintenance Tracker (with consistent aligned buttons)
+  // Recurring Maintenance Tracker (consistent aligned buttons on every card)
   function getMaintStatus(item) {
     const daysSince = Math.floor((Date.now() - (item.lastDone || Date.now())) / 86400000);
     const daysLeft = (item.intervalDays || 30) - daysSince;
@@ -1370,7 +1512,7 @@
             </div>
           </div>
         </div>
-      </div>`).join("") : `<div style="font-size:0.84rem; color:var(--muted); text-align:center; padding:8px;">Store model numbers, paint colors, filter pad sizes & receipt photos here.</div>`;
+      </div>`).join("") : `<div style="font-size:0.84rem; color:var(--muted); text-align:center; padding:8px;">Store model numbers, paint colors, filter pad sizes &amp; receipt photos here.</div>`;
   }
   function addVaultItem() {
     const title = document.getElementById("newVaultTitle")?.value.trim();
@@ -1528,9 +1670,11 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="small ai-btn" onclick="openAiModal('project_note', '${p.id}', 'Troubleshoot or ask AI about ${p.title.replace(/'/g, "")}')">✨ Ask AI</button>
               <button class="small" onclick="launchGeminiHelper('${p.id}', 'alternatives')">💡 Material Alts</button>
-              <button class="small" onclick="launchGeminiHelper('${p.id}', 'codes')">📏 Code & Safety</button>
+              <button class="small" onclick="launchGeminiHelper('${p.id}', 'codes')">📏 Code &amp; Safety</button>
             </div>
           </div>
+
+          ${p.sourceUrl ? `<a class="yt-source-link" href="${p.sourceUrl}" target="_blank" rel="noopener">▶️ Open Source Video / Guide ↗</a>` : ""}
 
           ${refStrip}
 
@@ -1541,7 +1685,7 @@
 
           <details>
             <summary>
-              <span>📦 Materials & Buy List (${ownedCount}/${matCount} In Garage)</span>
+              <span>📦 Materials &amp; Buy List (${ownedCount}/${matCount} In Garage)</span>
               <button class="small success" onclick="event.preventDefault(); copyProjectBuyList('${p.id}')">🛒 Copy Needed</button>
             </summary>
             <div class="details-content">${matsHTML}${addMatForm}</div>
@@ -1567,7 +1711,7 @@
           </details>
 
           <details>
-            <summary>📝 Field Notes & Actions <span>▾</span></summary>
+            <summary>📝 Field Notes &amp; Actions <span>▾</span></summary>
             <div class="details-content">
               <textarea rows="3" onchange="updateProjectNotes('${p.id}', this.value)">${p.notes || ""}</textarea>
               <div class="btn-row">
@@ -1635,9 +1779,9 @@
     const wEl = document.getElementById("calcW_yardTab");
     const dEl = document.getElementById("calcD_yardTab");
     if (!lEl || !wEl) return;
-    if (zone === "front") { lEl.value = 22; wEl.value = 22; } // 484 sq ft
-    else if (zone === "back") { lEl.value = 24; wEl.value = 16; } // 384 sq ft
-    else if (zone === "both") { lEl.value = 868; wEl.value = 1; } // 868 sq ft
+    if (zone === "front") { lEl.value = 22; wEl.value = 22; }
+    else if (zone === "back") { lEl.value = 24; wEl.value = 16; }
+    else if (zone === "both") { lEl.value = 868; wEl.value = 1; }
     if (!dEl.value) dEl.value = 2;
     runYardCalc("yardTab");
   }
@@ -1697,7 +1841,7 @@
     copyTextSafe(`PROJECT: ${p.title}\nNOTES: ${p.notes || ""}`, "Copied build guide!");
   }
 
-  // Worker Import (with duplicate protection & YouTube thumbnail)
+  // Worker Import (with live progress bar, duplicate protection & YouTube thumbnail)
   function normalizeImportInput(rawText) {
     let cleaned = (rawText || "").trim();
     const mdMatch = cleaned.match(/\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/i);
@@ -1710,6 +1854,19 @@
     }
     return cleaned;
   }
+
+  let _importProgTimer = null;
+  function setImportProgress(visible, label, pct) {
+    const wrap = document.getElementById("importProgressWrap");
+    if (!wrap) return;
+    wrap.style.display = visible ? "block" : "none";
+    if (label && document.getElementById("importProgressLabel")) document.getElementById("importProgressLabel").textContent = label;
+    if (pct !== undefined) {
+      if (document.getElementById("importProgressPct")) document.getElementById("importProgressPct").textContent = `${pct}%`;
+      if (document.getElementById("importProgressFill")) document.getElementById("importProgressFill").style.width = `${pct}%`;
+    }
+  }
+
   async function importRawInput(rawText) {
     if (isImporting) return;
     const normalized = normalizeImportInput(rawText);
@@ -1719,24 +1876,41 @@
     const voiceBtn = document.getElementById("extractVoiceBtn");
     if (urlBtn) urlBtn.disabled = true;
     if (voiceBtn) voiceBtn.disabled = true;
+    let fakePct = 15;
+    setImportProgress(true, "Connecting to Worker...", fakePct);
+    clearInterval(_importProgTimer);
+    _importProgTimer = setInterval(() => {
+      if (fakePct < 88) {
+        fakePct += Math.floor(Math.random() * 10) + 4;
+        if (fakePct > 88) fakePct = 88;
+        const msg = fakePct < 45 ? "Reading video / notes..." : (fakePct < 75 ? "Building materials & steps..." : "Formatting project card...");
+        setImportProgress(true, msg, fakePct);
+      }
+    }, 650);
     showToast("Importing project...");
     try {
       const res = await fetch(`${workerUrl}/import`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: normalized, categories: CATEGORIES }) });
       const data = await res.json();
-      if (!res.ok || data.error) { showToast(`Rejected: ${data.error || "Missing data."}`); return; }
+      if (!res.ok || data.error) { setImportProgress(false); showToast(`Rejected: ${data.error || "Missing data."}`); return; }
       const ytId = extractYouTubeId(data.sourceUrl || normalized);
       const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "";
       const newProj = applyGarageStockMatch({ id: `proj_${Date.now()}`, status: "Planned", scale: 1, notes: "", thumbUrl, ...data });
       const isDup = projects.some(p => (newProj.sourceUrl && p.sourceUrl === newProj.sourceUrl) || (p.title.toLowerCase().trim() === (newProj.title || "").toLowerCase().trim()));
       if (isDup) {
+        setImportProgress(false);
         showToast(`Already saved: ${newProj.title}`);
         return;
       }
       projects.unshift(newProj);
-      saveState(); renderCategories(); renderProjects(); showToast(`Imported: ${data.title}`);
+      saveState(); renderCategories(); renderProjects();
+      setImportProgress(true, "Complete!", 100);
+      setTimeout(() => setImportProgress(false), 1200);
+      showToast(`Imported: ${data.title}`);
     } catch (err) {
+      setImportProgress(false);
       showToast("Worker unreachable — check Worker URL in Code tab.");
     } finally {
+      clearInterval(_importProgTimer);
       isImporting = false;
       if (urlBtn) urlBtn.disabled = false;
       if (voiceBtn) voiceBtn.disabled = false;
@@ -2005,7 +2179,7 @@
     }).join("");
   }
 
-  // Timers & Steps
+  // Steps & Gemini helper
   function toggleProjectStep(id, sKey) {
     const p = projects.find(x => x.id === id); if (!p) return;
     if (!p.completedSteps) p.completedSteps = [];
@@ -2258,6 +2432,33 @@
     window.addEventListener("pointerup", onEnd);
     window.addEventListener("pointercancel", onEnd);
   }
+
+  // Tap anywhere inside an open collapsible panel to collapse it
+  document.addEventListener("click", (e) => {
+    const interactive = e.target.closest("button, input, select, textarea, a, label, summary, .drag-handle, .cat-pill, .inv-thumb, .pond-hero-img, .card-summary");
+    if (interactive) return;
+    const panelMap = [
+      ["quickAddPanel", "toggleQuickAddBtn"],
+      ["todoFilterPanel", "toggleTodoFilterBtn"],
+      ["maintTrackerPanel", "toggleMaintBtn"],
+      ["specVaultPanel", "toggleSpecVaultBtn"],
+      ["importPanel", "toggleImportBtn"],
+      ["browsePanel", "toggleBrowseBtn"],
+      ["addPlantPanel", "toggleAddPlantBtn"],
+      ["plantInvPanel", "togglePlantInvBtn"],
+      ["yardAppLogPanel", "toggleYardAppLogBtn"],
+      ["pondCommandPanel", "togglePondCommandBtn"],
+      ["mulchCalcPanel", "toggleMulchCalcBtn"],
+      ["fishInvPanel", "toggleFishInvBtn"]
+    ];
+    for (const [pId, bId] of panelMap) {
+      const panel = document.getElementById(pId);
+      if (panel && panel.style.display === "block" && panel.contains(e.target)) {
+        toggleSection(pId, bId);
+        return;
+      }
+    }
+  });
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
