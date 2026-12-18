@@ -124,6 +124,7 @@
 
     .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     button { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; border-radius: 8px; font-size: 0.86rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     button:active { transform: scale(0.98); }
     button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     body:not(.light-theme) button.primary { color: #000000; }
@@ -219,14 +220,16 @@
 
     .ai-photo-preview { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
     /* Recurring maintenance & log badges */
-    .status-badge { padding: 3px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; }
+    .status-badge { padding: 3px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
     .status-badge.ok { background: rgba(34,197,94,0.16); color: var(--green); border: 1px solid rgba(34,197,94,0.4); }
     .status-badge.due { background: rgba(245,158,11,0.18); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); }
     .status-badge.overdue { background: rgba(239,68,68,0.18); color: var(--red); border: 1px solid rgba(239,68,68,0.45); }
     .maint-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .maint-meta { font-size: 0.78rem; color: var(--muted); }
+    .maint-actions { display: flex; gap: 6px; align-items: center; }
     .log-row { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 0.88rem; }
     .backup-warn { background: rgba(245,158,11,0.15); border: 1px solid var(--amber); color: var(--amber); padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--accent); color: var(--text); padding: 10px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; z-index: 999; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.65); max-width: 92vw; text-align: center; }
+    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--accent); color: var(--text); padding: 10px 14px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; z-index: 999; display: none; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.65); max-width: 92vw; text-align: center; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.86); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 920; }
     .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; }
     .modal-box h3 { margin-bottom: 10px; font-size: 1.05rem; color: var(--text); }
@@ -397,7 +400,7 @@
         <input type="url" id="importUrlInput" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." />
       </div>
       <div class="btn-row" style="margin-top:6px; margin-bottom:10px;">
-        <button class="primary" onclick="importFromUrlInput()">⚡ Auto-Fill & Save Project</button>
+        <button class="primary" id="importUrlBtn" onclick="importFromUrlInput()">⚡ Auto-Fill & Save Project</button>
         <button onclick="pasteFromClipboard()">📋 Paste from Clipboard</button>
         <button onclick="openManualModal()">➕ Manual Entry</button>
         <button class="ai-btn" onclick="openAiModal('project_new', null, 'Ask AI to design or answer a project question')">✨ Ask AI</button>
@@ -409,7 +412,7 @@
           <button class="small" id="voiceDictateBtn" style="flex-shrink:0; padding:10px;" onclick="toggleVoiceDictation()" title="Speak Project Details">🎙️ Speak</button>
         </div>
         <div class="btn-row" style="margin-top:6px;">
-          <button class="success small" onclick="extractFromVoiceOrText()">✨ Gather Materials, Tools & Steps</button>
+          <button class="success small" id="extractVoiceBtn" onclick="extractFromVoiceOrText()">✨ Gather Materials, Tools & Steps</button>
         </div>
       </div>
     </div>
@@ -592,12 +595,17 @@
       <button class="small" id="toggleMulchCalcBtn" onclick="event.stopPropagation(); toggleSection('mulchCalcPanel', 'toggleMulchCalcBtn')">Show ▾</button>
     </div>
     <div id="mulchCalcPanel" style="display:none; margin-top:10px;">
+      <div class="btn-row" style="margin-top:0; margin-bottom:8px;">
+        <button class="small primary" onclick="setYardPreset('front')">🏡 Front (484 sq ft)</button>
+        <button class="small" onclick="setYardPreset('back')">🌳 Back (384 sq ft)</button>
+        <button class="small" onclick="setYardPreset('both')">📦 Both (868 sq ft)</button>
+      </div>
       <div class="calc-grid">
         <input type="number" id="calcL_yardTab" placeholder="Length (ft)" step="0.5" oninput="runYardCalc('yardTab')" />
         <input type="number" id="calcW_yardTab" placeholder="Width (ft)" step="0.5" oninput="runYardCalc('yardTab')" />
-        <input type="number" id="calcD_yardTab" placeholder="Depth (in)" step="0.5" oninput="runYardCalc('yardTab')" />
+        <input type="number" id="calcD_yardTab" placeholder="Depth (in)" step="0.5" value="2" oninput="runYardCalc('yardTab')" />
       </div>
-      <div class="calc-result" id="calcRes_yardTab">Enter L × W (ft) and Depth (in) for cu. yds & bag counts.</div>
+      <div class="calc-result" id="calcRes_yardTab">Tap Front / Back / Both above (or enter custom L × W ft) and Depth (in) for cu. yds & bags of bark dust.</div>
     </div>
   </div>
 
@@ -818,6 +826,8 @@
   let checkedArchiveIds = new Set();
   let draftFishPhoto = "";
   let draftVaultPhoto = "";
+  let isImporting = false;
+  let lastDeleted = null;
 
   function saveYardPlants() { localStorage.setItem("jeff_project_box_yard_plants_v1", JSON.stringify(yardPlants)); }
   function savePondSpecsState() { localStorage.setItem("jeff_project_box_pond_specs_v1", JSON.stringify(pondSpecs)); }
@@ -1006,12 +1016,54 @@
   function updateBadge() {
     document.getElementById("totalBadge").textContent = `${projects.length} Project${projects.length === 1 ? "" : "s"}`;
   }
-  function showToast(msg) {
+  function showToast(msg, showUndo = false) {
     const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
+    if (showUndo && lastDeleted) {
+      t.innerHTML = `<span>${msg}</span> <button class="small primary" style="padding:3px 9px; font-size:0.75rem;" onclick="undoLastDelete()">↩ Undo</button>`;
+      t.style.display = "inline-flex";
+    } else {
+      t.textContent = msg;
+      t.style.display = "block";
+    }
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3400);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, showUndo ? 6000 : 3400);
+  }
+  function undoLastDelete() {
+    if (!lastDeleted) return;
+    const { type, item, index } = lastDeleted;
+    lastDeleted = null;
+    if (type === "project") {
+      projects.splice(index, 0, item);
+      saveState(); renderCategories(); renderProjects();
+    } else if (type === "maint") {
+      maintenanceItems.splice(index, 0, item);
+      saveMaintenance(); renderMaintenance();
+    } else if (type === "vault") {
+      specVault.splice(index, 0, item);
+      saveSpecVault(); renderVault();
+    } else if (type === "applog") {
+      appHistoryLog.splice(index, 0, item);
+      saveAppLog(); renderAppLog();
+    }
+    showToast("Restored!");
+  }
+
+  function extractYouTubeId(urlStr) {
+    if (!urlStr) return null;
+    try {
+      const u = new URL(urlStr);
+      if (u.hostname.includes("youtu.be")) {
+        const id = u.pathname.replace("/", "").slice(0, 11);
+        return id.length === 11 ? id : null;
+      }
+      if (u.hostname.includes("youtube.com")) {
+        const v = u.searchParams.get("v");
+        if (v && v.length === 11) return v;
+        const shorts = u.pathname.match(/\/(?:shorts|embed)\/([a-zA-Z0-9_-]{11})/);
+        if (shorts) return shorts[1];
+      }
+    } catch (_) {}
+    return null;
   }
 
   function switchTopTab(tab) {
@@ -1200,7 +1252,7 @@
     showToast(`Added ${name}!`);
   }
 
-  // Recurring Maintenance Tracker
+  // Recurring Maintenance Tracker (with consistent aligned buttons)
   function getMaintStatus(item) {
     const daysSince = Math.floor((Date.now() - (item.lastDone || Date.now())) / 86400000);
     const daysLeft = (item.intervalDays || 30) - daysSince;
@@ -1223,12 +1275,10 @@
             <strong style="font-size:0.95rem; color:var(--text);">${item.title}</strong>
             <span class="status-badge ${st.cls}">${st.label}</span>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--muted); flex-wrap:wrap; gap:6px;">
-            <span>${item.area} · Every ${item.intervalDays}d · Last: ${lastStr}</span>
-            <div style="display:flex; gap:5px;">
-              <button class="small success" onclick="markMaintDone('${item.id}')">✓ Mark Done</button>
-              <button class="small danger" style="padding:3px 7px;" onclick="deleteMaintItem('${item.id}')">✕</button>
-            </div>
+          <div class="maint-meta">${item.area} · Every ${item.intervalDays}d · Last: ${lastStr}</div>
+          <div class="maint-actions">
+            <button class="small success" onclick="markMaintDone('${item.id}')">✓ Mark Done</button>
+            <button class="small danger" style="padding:4px 9px;" onclick="deleteMaintItem('${item.id}')">✕</button>
           </div>
         </div>`;
     }).join("");
@@ -1255,8 +1305,11 @@
     saveMaintenance(); renderMaintenance(); showToast(`Logged "${item.title}" as done today!`);
   }
   function deleteMaintItem(id) {
-    maintenanceItems = maintenanceItems.filter(x => x.id !== id);
-    saveMaintenance(); renderMaintenance();
+    const idx = maintenanceItems.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    const [removed] = maintenanceItems.splice(idx, 1);
+    lastDeleted = { type: "maint", item: removed, index: idx };
+    saveMaintenance(); renderMaintenance(); showToast("Removed maintenance item", true);
   }
 
   // Lawn & Pond Application History Log
@@ -1288,8 +1341,11 @@
     renderAppLog(); showToast(`Logged ${product} (${zone})!`);
   }
   function deleteAppLogEntry(id) {
-    appHistoryLog = appHistoryLog.filter(x => x.id !== id);
-    saveAppLog(); renderAppLog();
+    const idx = appHistoryLog.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    const [removed] = appHistoryLog.splice(idx, 1);
+    lastDeleted = { type: "applog", item: removed, index: idx };
+    saveAppLog(); renderAppLog(); showToast("Deleted log entry", true);
   }
 
   // Home Spec / Warranty / Receipt Vault
@@ -1333,8 +1389,11 @@
     saveSpecVault(); renderVault(); showToast(`Saved ${title} to Vault!`);
   }
   function deleteVaultItem(id) {
-    specVault = specVault.filter(x => x.id !== id);
-    saveSpecVault(); renderVault();
+    const idx = specVault.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    const [removed] = specVault.splice(idx, 1);
+    lastDeleted = { type: "vault", item: removed, index: idx };
+    saveSpecVault(); renderVault(); showToast("Removed from Vault", true);
   }
 
   // Categories
@@ -1390,6 +1449,8 @@
     const ownedCount = (p.materials || []).filter(m => m.owned).length;
     const totalSteps = (p.phases || []).reduce((acc, ph) => acc + (ph.steps || []).length, 0);
     const doneStepsCount = (p.completedSteps || []).length;
+    const ytId = extractYouTubeId(p.sourceUrl || "");
+    const cardThumbUrl = (p.photos && p.photos.length) ? p.photos[0].dataUrl : (p.thumbUrl || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : ""));
 
     let bodyHTML = "";
     if (isOpen) {
@@ -1415,6 +1476,20 @@
           ${m.owned ? `<span class="owned-tag">In Garage</span>` : ""}
         </div>`;
       }).join("") || `<div class="spec-pill">No materials listed</div>`;
+
+      const addMatForm = `
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:6px;">
+          <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">➕ Add More Material</div>
+          <div style="display:grid; grid-template-columns: 70px 70px 1fr; gap:6px;">
+            <input type="number" id="addMatQty_${cardKey}" placeholder="Qty" value="1" step="0.5" />
+            <input type="text" id="addMatUnit_${cardKey}" placeholder="Unit" value="pcs" />
+            <input type="text" id="addMatName_${cardKey}" placeholder="Material name..." onkeydown="if(event.key==='Enter') addMaterialToProject('${p.id}', '${cardKey}')" />
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="addMatSpecs_${cardKey}" placeholder="Specs / size (optional)" style="flex:1;" onkeydown="if(event.key==='Enter') addMaterialToProject('${p.id}', '${cardKey}')" />
+            <button class="small success" onclick="addMaterialToProject('${p.id}', '${cardKey}')">➕ Add</button>
+          </div>
+        </div>`;
 
       const phasesHTML = (p.phases || []).map((ph, pIdx) => `
         <div class="phase-card">
@@ -1469,7 +1544,7 @@
               <span>📦 Materials & Buy List (${ownedCount}/${matCount} In Garage)</span>
               <button class="small success" onclick="event.preventDefault(); copyProjectBuyList('${p.id}')">🛒 Copy Needed</button>
             </summary>
-            <div class="details-content">${matsHTML}</div>
+            <div class="details-content">${matsHTML}${addMatForm}</div>
           </details>
 
           <details>
@@ -1510,7 +1585,7 @@
         <div class="card-summary" onclick="toggleExpand('${cardKey}')">
           <div style="display:flex; align-items:center; gap:8px;">
             <span class="drag-handle" title="Drag to reorder project" onclick="event.stopPropagation()" onpointerdown="startTouchDrag(event, 'project', '${p.id}')">⠿</span>
-            ${(p.photos && p.photos.length) ? `<img src="${p.photos[0].dataUrl}" class="proj-card-thumb" alt="" onclick="event.stopPropagation(); openPhotoModal('${p.photos[0].dataUrl}')" />` : ""}
+            ${cardThumbUrl ? `<img src="${cardThumbUrl}" class="proj-card-thumb" alt="" onclick="event.stopPropagation(); openPhotoModal('${cardThumbUrl}')" />` : ""}
             <div>
               <div class="card-title">${p.title}</div>
               <div class="card-meta">
@@ -1528,25 +1603,54 @@
       </div>`;
   }
 
+  function addMaterialToProject(projId, cardKey) {
+    const p = projects.find(x => x.id === projId);
+    if (!p) return;
+    const name = document.getElementById(`addMatName_${cardKey}`)?.value.trim();
+    if (!name) { showToast("Enter a material name first."); return; }
+    const qty = parseFloat(document.getElementById(`addMatQty_${cardKey}`)?.value) || 1;
+    const unit = document.getElementById(`addMatUnit_${cardKey}`)?.value.trim() || "pcs";
+    const specs = document.getElementById(`addMatSpecs_${cardKey}`)?.value.trim() || "";
+    if (!Array.isArray(p.materials)) p.materials = [];
+    p.materials.push({ id: `m_${Date.now()}`, qty, unit, name, specs, owned: false });
+    saveState(); renderProjects(); showToast(`Added ${name} to buy list!`);
+  }
+
   function toggleExpand(cardKey) { expandedId = expandedId === cardKey ? null : cardKey; renderProjects(); }
   function updateProjectStatus(id, status) { const p = projects.find(x => x.id === id); if (p) { p.status = status; saveState(); renderProjects(); showToast(`Status: ${status}`); } }
   function setProjectScale(id, scale) { const p = projects.find(x => x.id === id); if (p) { p.scale = scale; saveState(); renderProjects(); } }
   function toggleMaterialOwned(id, idx) { const p = projects.find(x => x.id === id); if (p && p.materials[idx]) { p.materials[idx].owned = !p.materials[idx].owned; saveState(); renderProjects(); } }
   function updateProjectNotes(id, val) { const p = projects.find(x => x.id === id); if (p) { p.notes = val; saveState(); showToast("Notes saved"); } }
   function deleteProject(id) {
-    projects = projects.filter(x => x.id !== id);
-    saveState(); renderCategories(); renderProjects(); showToast("Project deleted");
+    const idx = projects.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    const [removed] = projects.splice(idx, 1);
+    lastDeleted = { type: "project", item: removed, index: idx };
+    saveState(); renderCategories(); renderProjects(); showToast(`Deleted "${removed.title}"`, true);
   }
 
-  // Calculators
+  // Calculators (with Front/Back/Both presets)
+  function setYardPreset(zone) {
+    const lEl = document.getElementById("calcL_yardTab");
+    const wEl = document.getElementById("calcW_yardTab");
+    const dEl = document.getElementById("calcD_yardTab");
+    if (!lEl || !wEl) return;
+    if (zone === "front") { lEl.value = 22; wEl.value = 22; } // 484 sq ft
+    else if (zone === "back") { lEl.value = 24; wEl.value = 16; } // 384 sq ft
+    else if (zone === "both") { lEl.value = 868; wEl.value = 1; } // 868 sq ft
+    if (!dEl.value) dEl.value = 2;
+    runYardCalc("yardTab");
+  }
   function runYardCalc(key) {
     const L = parseFloat(document.getElementById(`calcL_${key}`)?.value) || 0;
     const W = parseFloat(document.getElementById(`calcW_${key}`)?.value) || 0;
     const D = parseFloat(document.getElementById(`calcD_${key}`)?.value) || 0;
     const resEl = document.getElementById(`calcRes_${key}`);
-    if (!L || !W || !D) { resEl.textContent = "Enter L × W (ft) and Depth (in) for cu. yds & bag counts."; return; }
-    const cuFt = L * W * (D / 12);
-    resEl.innerHTML = `Total Volume: <strong>${(cuFt / 27).toFixed(2)} cu. yds</strong> (${cuFt.toFixed(1)} cu. ft.)<br/>• 2 cu.ft. Mulch/Soil Bags: <strong>${Math.ceil(cuFt / 2)} bags</strong><br/>• 80 lb Concrete Bags: <strong>${Math.ceil(cuFt / 0.6)} bags</strong>`;
+    if (!L || !W || !D) { resEl.textContent = "Tap Front / Back / Both above (or enter custom L × W ft) and Depth (in) for cu. yds & bags of bark dust."; return; }
+    const sqFt = L * W;
+    const cuFt = sqFt * (D / 12);
+    const cuYds = cuFt / 27;
+    resEl.innerHTML = `Area: <strong>${sqFt.toLocaleString()} sq ft</strong> @ ${D}" deep<br/>• Bark Dust / Mulch: <strong>${cuYds.toFixed(2)} cu. yds</strong> (${Math.ceil(cuFt / 2)} bags of 2 cu.ft.)<br/>• 80 lb Concrete Bags: <strong>${Math.ceil(cuFt / 0.6)} bags</strong>`;
   }
   function runWaterCalc(key) {
     const weir = parseFloat(document.getElementById(`wfWeir_${key}`)?.value) || 0;
@@ -1593,7 +1697,7 @@
     copyTextSafe(`PROJECT: ${p.title}\nNOTES: ${p.notes || ""}`, "Copied build guide!");
   }
 
-  // Worker Import
+  // Worker Import (with duplicate protection & YouTube thumbnail)
   function normalizeImportInput(rawText) {
     let cleaned = (rawText || "").trim();
     const mdMatch = cleaned.match(/\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/i);
@@ -1607,17 +1711,35 @@
     return cleaned;
   }
   async function importRawInput(rawText) {
+    if (isImporting) return;
     const normalized = normalizeImportInput(rawText);
     if (!normalized) return;
+    isImporting = true;
+    const urlBtn = document.getElementById("importUrlBtn");
+    const voiceBtn = document.getElementById("extractVoiceBtn");
+    if (urlBtn) urlBtn.disabled = true;
+    if (voiceBtn) voiceBtn.disabled = true;
     showToast("Importing project...");
     try {
       const res = await fetch(`${workerUrl}/import`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: normalized, categories: CATEGORIES }) });
       const data = await res.json();
       if (!res.ok || data.error) { showToast(`Rejected: ${data.error || "Missing data."}`); return; }
-      projects.unshift(applyGarageStockMatch({ id: `proj_${Date.now()}`, status: "Planned", scale: 1, notes: "", ...data }));
+      const ytId = extractYouTubeId(data.sourceUrl || normalized);
+      const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "";
+      const newProj = applyGarageStockMatch({ id: `proj_${Date.now()}`, status: "Planned", scale: 1, notes: "", thumbUrl, ...data });
+      const isDup = projects.some(p => (newProj.sourceUrl && p.sourceUrl === newProj.sourceUrl) || (p.title.toLowerCase().trim() === (newProj.title || "").toLowerCase().trim()));
+      if (isDup) {
+        showToast(`Already saved: ${newProj.title}`);
+        return;
+      }
+      projects.unshift(newProj);
       saveState(); renderCategories(); renderProjects(); showToast(`Imported: ${data.title}`);
     } catch (err) {
       showToast("Worker unreachable — check Worker URL in Code tab.");
+    } finally {
+      isImporting = false;
+      if (urlBtn) urlBtn.disabled = false;
+      if (voiceBtn) voiceBtn.disabled = false;
     }
   }
   async function pasteFromClipboard() {
