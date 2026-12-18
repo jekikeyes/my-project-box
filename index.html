@@ -86,7 +86,6 @@
     }
 
     .todo-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 13px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; transition: box-shadow 0.12s, border-color 0.12s; }
-    /* No priority border color by default unless explicitly assigned */
     .todo-item.prio-none { border-left: 1px solid var(--border); }
     .todo-item.prio-high { border-left: 4px solid var(--red); }
     .todo-item.prio-normal { border-left: 4px solid var(--amber); }
@@ -108,7 +107,6 @@
     .drag-handle:active { cursor: grabbing; color: var(--accent); background: rgba(56,189,248,0.12); }
 
     .todo-top { display: flex; align-items: center; gap: 11px; }
-    /* Larger font exclusively on To-Do list items */
     .todo-text { flex: 1; font-size: 1.22rem; font-weight: 600; line-height: 1.35; cursor: pointer; color: var(--text); letter-spacing: -0.01em; }
     .todo-expand-btn { background: transparent; border: none; color: var(--muted); font-size: 1.1rem; padding: 4px 8px; flex-shrink: 0; }
     .todo-dropdown { border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
@@ -219,6 +217,14 @@
     .pond-hero-img { width: 96px; height: 96px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-alt); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 2rem; cursor: pointer; }
     .pond-hero-img img { width: 100%; height: 100%; object-fit: cover; }
 
+    .ai-photo-preview { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+    /* Recurring maintenance & log badges */
+    .status-badge { padding: 3px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; }
+    .status-badge.ok { background: rgba(34,197,94,0.16); color: var(--green); border: 1px solid rgba(34,197,94,0.4); }
+    .status-badge.due { background: rgba(245,158,11,0.18); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); }
+    .status-badge.overdue { background: rgba(239,68,68,0.18); color: var(--red); border: 1px solid rgba(239,68,68,0.45); }
+    .maint-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .log-row { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 0.88rem; }
     .backup-warn { background: rgba(245,158,11,0.15); border: 1px solid var(--amber); color: var(--amber); padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
     .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--accent); color: var(--text); padding: 10px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; z-index: 999; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.65); max-width: 92vw; text-align: center; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.86); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 920; }
@@ -246,7 +252,7 @@
   <button class="top-tab" id="tabCodespace" onclick="switchTopTab('codespace')">&lt;/&gt; Code</button>
 </div>
 
-<!-- TO-DO TAB (1st Page & Default Landing Page — ONLY place To-Do items live) -->
+<!-- TO-DO TAB -->
 <div id="todosView" style="display:block;">
   <div class="sub-tabs">
     <button class="sub-tab active" id="subTabActiveTodos" onclick="switchTodoSubTab('active')">📋 Active Tasks (<span id="activeTodoSubCount">0</span>)</button>
@@ -307,9 +313,58 @@
     </div>
 
     <div id="todoList"></div>
+
+    <!-- 1. Recurring "Due Soon / Overdue" Maintenance Tracker -->
+    <div class="section-box" style="margin-top:12px;">
+      <div class="section-header" onclick="toggleSection('maintTrackerPanel', 'toggleMaintBtn')">
+        <span>🔁 Recurring Maintenance (<span id="maintDueBadge">0 Due</span>)</span>
+        <button class="small" id="toggleMaintBtn" onclick="event.stopPropagation(); toggleSection('maintTrackerPanel', 'toggleMaintBtn')">Show ▾</button>
+      </div>
+      <div id="maintTrackerPanel" style="display:none; margin-top:10px;">
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+          <input type="text" id="newMaintTitle" placeholder="Task (e.g., Clean pond filter pads)" />
+          <div class="calc-grid">
+            <select id="newMaintArea">
+              <option value="Pond">💧 Pond</option>
+              <option value="Yard">🌿 Yard</option>
+              <option value="House">🏠 House</option>
+            </select>
+            <input type="number" id="newMaintDays" placeholder="Every X days" value="30" />
+            <button class="small success" onclick="addMaintItem()" style="justify-content:center;">➕ Add</button>
+          </div>
+        </div>
+        <div id="maintList"></div>
+      </div>
+    </div>
+
+    <!-- 3. Home Receipt / Warranty / Spec Vault -->
+    <div class="section-box">
+      <div class="section-header" onclick="toggleSection('specVaultPanel', 'toggleSpecVaultBtn')">
+        <span>🗄️ Home Spec, Warranty & Receipt Vault (<span id="vaultCountBadge">0</span>)</span>
+        <button class="small" id="toggleSpecVaultBtn" onclick="event.stopPropagation(); toggleSection('specVaultPanel', 'toggleSpecVaultBtn')">Show ▾</button>
+      </div>
+      <div id="specVaultPanel" style="display:none; margin-top:10px;">
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+          <div id="newVaultPhotoPreviewWrap" style="display:none; align-items:center; gap:10px;">
+            <img id="newVaultPhotoPreview" class="ai-photo-preview" src="" alt="Label preview" />
+            <span style="font-size:0.78rem; color:var(--green);">Label/receipt photo attached</span>
+          </div>
+          <div class="calc-grid-2">
+            <input type="text" id="newVaultTitle" placeholder="Item (e.g., Pond Pump, Paint)" />
+            <input type="text" id="newVaultCat" placeholder="Area (e.g., Pond, Living Room)" />
+          </div>
+          <input type="text" id="newVaultSpec" placeholder="Model #, paint color, filter pad size, warranty..." />
+          <div class="btn-row" style="margin-top:2px;">
+            <button class="small" onclick="triggerPhotoChooser('new_vault', 'draft')">📷 Label / Receipt Photo</button>
+            <button class="small success" onclick="addVaultItem()">➕ Save to Vault</button>
+          </div>
+        </div>
+        <div id="vaultList"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- ARCHIVED TO-DOS SUBVIEW (Checkbox select + dedicated Approve Delete bar) -->
+  <!-- ARCHIVED TO-DOS SUBVIEW -->
   <div id="archiveTodosSubView" style="display:none;">
     <div class="section-box">
       <div class="section-header" style="cursor:default;">
@@ -385,7 +440,7 @@
   <div id="projectList"></div>
 </div>
 
-<!-- YARD, PLANTS, POND & FISH TAB (No duplicated To-Do list) -->
+<!-- YARD, PLANTS, POND & FISH TAB -->
 <div id="yardView" style="display:none;">
 
   <!-- 1. Collapsible Add Plant -->
@@ -424,14 +479,40 @@
     </div>
   </div>
 
-  <!-- 3. Collapsible Pond & Waterfall Command (Hero Thumbnail + Specs + Water Quality + Chem Calc) -->
+  <!-- 2b. Lawn & Pond Application History Log -->
+  <div class="section-box">
+    <div class="section-header" onclick="toggleSection('yardAppLogPanel', 'toggleYardAppLogBtn')">
+      <span>📒 Application History Log (<span id="yardAppLogCount">0</span>)</span>
+      <button class="small" id="toggleYardAppLogBtn" onclick="event.stopPropagation(); toggleSection('yardAppLogPanel', 'toggleYardAppLogBtn')">Show ▾</button>
+    </div>
+    <div id="yardAppLogPanel" style="display:none; margin-top:10px;">
+      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+        <div class="calc-grid-2">
+          <input type="date" id="yardLogDate" />
+          <select id="yardLogZone">
+            <option value="Front">🏡 Front</option>
+            <option value="Back">🌳 Back</option>
+            <option value="Both">📦 Both</option>
+            <option value="Pond">💧 Pond</option>
+          </select>
+        </div>
+        <div class="calc-grid-2">
+          <input type="text" id="yardLogProduct" placeholder="Product (e.g., Turf Builder)" />
+          <input type="text" id="yardLogAmount" placeholder="Amount (e.g., 2.4 lbs)" />
+        </div>
+        <button class="small success" onclick="addAppLogEntry('yard')" style="align-self:flex-start;">➕ Log Application</button>
+      </div>
+      <div id="yardAppLogList"></div>
+    </div>
+  </div>
+
+  <!-- 3. Collapsible Pond & Waterfall Command -->
   <div class="section-box">
     <div class="section-header" onclick="toggleSection('pondCommandPanel', 'togglePondCommandBtn')">
       <span>💧 Pond & Waterfall Command</span>
       <button class="small" id="togglePondCommandBtn" onclick="event.stopPropagation(); toggleSection('pondCommandPanel', 'togglePondCommandBtn')">Show ▾</button>
     </div>
     <div id="pondCommandPanel" style="display:none; margin-top:10px;">
-      <!-- Main Pond Hero Thumbnail & Specs -->
       <div class="pond-hero">
         <div class="pond-hero-img" id="pondHeroThumb" onclick="triggerPhotoChooser('pond_hero', 'main')" title="Tap to change pond photo">🌊</div>
         <div style="flex:1; min-width:0;">
@@ -447,7 +528,7 @@
 
       <div id="pondSpecsEdit" style="display:none; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px;">
         <div class="calc-grid-2">
-          <input type="number" id="pondGallonsInput" placeholder="Gallons (e.g. 1200)" />
+          <input type="number" id="pondGallonsInput" placeholder="Gallons (e.g. 900)" />
           <input type="text" id="pondPumpInput" placeholder="Pump GPH (e.g. 2500 GPH)" />
         </div>
         <div class="calc-grid-2">
@@ -458,7 +539,6 @@
         <div class="btn-row"><button class="success small" onclick="savePondSpecs()">💾 Save Pond Specs</button></div>
       </div>
 
-      <!-- Water Quality Troubleshooting + AI Support -->
       <details>
         <summary>🧪 Water Quality Troubleshooting & AI Support <span>▾</span></summary>
         <div class="details-content">
@@ -479,7 +559,6 @@
         </div>
       </details>
 
-      <!-- Pond Treatment Chemical Calculator -->
       <details>
         <summary>🧫 Treatment Chemical Calculator <span>▾</span></summary>
         <div class="details-content">
@@ -522,7 +601,7 @@
     </div>
   </div>
 
-  <!-- 4. Collapsible Fish Inventory (with AI Health/Disease Troubleshooting) -->
+  <!-- 4. Collapsible Fish Inventory -->
   <div class="section-box">
     <div class="section-header" onclick="toggleSection('fishInvPanel', 'toggleFishInvBtn')">
       <span>🐟 Fish Inventory & Health (<span id="fishCountBadge">0</span>)</span>
@@ -530,14 +609,19 @@
     </div>
     <div id="fishInvPanel" style="display:none; margin-top:10px;">
       <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
+        <div id="newFishPhotoPreviewWrap" style="display:none; align-items:center; gap:10px;">
+          <img id="newFishPhotoPreview" class="ai-photo-preview" src="" alt="Fish preview" />
+          <span style="font-size:0.78rem; color:var(--green);">Fish photo attached</span>
+        </div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
           <input type="text" id="newFishName" placeholder="Species / Name (e.g., Koi - Orange)" />
           <input type="text" id="newFishCount" placeholder="Count & Size (e.g., 3x, ~8 in)" />
         </div>
         <input type="text" id="newFishNotes" placeholder="Behavior, feeding, or health notes..." />
         <div class="btn-row" style="margin-top:2px;">
+          <button class="small" onclick="triggerPhotoChooser('new_fish', 'draft')">📷 Photo / Camera</button>
+          <button class="ai-btn small" onclick="openAiModal('fish_health', 'draft', 'Identify fish species, skin disease, parasites & all troubles (sized for 900 gal pond)')">✨ AI Fish Diagnosis</button>
           <button class="success small" onclick="addFishItem()">➕ Save Fish</button>
-          <button class="ai-btn small" onclick="openAiModal('fish_health', null, 'Diagnose fish disease/behavior and auto-fill care notes')">✨ AI Fish Diagnosis</button>
         </div>
       </div>
       <div id="fishList"></div>
@@ -604,7 +688,7 @@
   </div>
 </div>
 
-<!-- Photo Source Chooser Modal (Camera or Gallery EVERYWHERE in app) -->
+<!-- Photo Source Chooser Modal -->
 <div class="modal" id="photoChooserModal" onclick="if(event.target.id==='photoChooserModal') closePhotoChooser()">
   <div class="modal-box" style="max-width:340px; text-align:center;">
     <h3>📷 Add Photo</h3>
@@ -616,7 +700,7 @@
   </div>
 </div>
 
-<!-- In-App AI Assistant Modal (with Auto-Fill into App Fields) -->
+<!-- In-App AI Assistant Modal -->
 <div class="modal" id="aiModal" onclick="if(event.target.id==='aiModal') closeAiModal()">
   <div class="modal-box">
     <h3 id="aiModalTitle">✨ Ask AI Assistant</h3>
@@ -636,7 +720,7 @@
   </div>
 </div>
 
-<!-- Hidden File Inputs (Camera capture vs Gallery) -->
+<!-- Hidden File Inputs -->
 <input type="file" id="photoFileCamera" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoFileSelected(event)" />
 <input type="file" id="photoFileGallery" accept="image/*" style="display:none;" onchange="handlePhotoFileSelected(event)" />
 
@@ -709,18 +793,38 @@
   let garageStock = JSON.parse(localStorage.getItem("jeff_project_box_garage_stock") || "null") || DEFAULT_GARAGE_STOCK;
   let projects = JSON.parse(localStorage.getItem("jeff_project_box_data_v1") || "null") || DEFAULT_PROJECTS;
   let yardPlants = JSON.parse(localStorage.getItem("jeff_project_box_yard_plants_v1") || "null") || [];
-  let pondSpecs = JSON.parse(localStorage.getItem("jeff_project_box_pond_specs_v1") || "null") || { gallons: "", pump: "", filter: "", liner: "", desc: "", photo: "" };
+  let pondSpecs = JSON.parse(localStorage.getItem("jeff_project_box_pond_specs_v1") || "null") || { gallons: "900", pump: "", filter: "", liner: "", desc: "", photo: "" };
   let fishInventory = JSON.parse(localStorage.getItem("jeff_project_box_fish_v1") || "null") || [];
   let lastBackupTs = Number(localStorage.getItem("jeff_project_box_last_backup") || 0);
+
+  // Recurring Maintenance Defaults
+  const DEFAULT_MAINTENANCE = [
+    { id: "mt_1", title: "Clean pond filter pads", area: "Pond", intervalDays: 21, lastDone: Date.now() - 18 * 86400000 },
+    { id: "mt_2", title: "Test pond water quality", area: "Pond", intervalDays: 30, lastDone: Date.now() - 25 * 86400000 },
+    { id: "mt_3", title: "Check pond UV clarifier bulb", area: "Pond", intervalDays: 365, lastDone: Date.now() - 120 * 86400000 },
+    { id: "mt_4", title: "Yard moss control (Spring/Fall)", area: "Yard", intervalDays: 180, lastDone: Date.now() - 90 * 86400000 },
+    { id: "mt_5", title: "Fertilize lawn (Apr/Jun/Sep)", area: "Yard", intervalDays: 90, lastDone: Date.now() - 75 * 86400000 },
+    { id: "mt_6", title: "Clean roof gutters", area: "House", intervalDays: 180, lastDone: Date.now() - 140 * 86400000 },
+    { id: "mt_7", title: "Check crawl space vent blockers", area: "House", intervalDays: 180, lastDone: Date.now() - 160 * 86400000 },
+    { id: "mt_8", title: "Replace smoke detector batteries", area: "House", intervalDays: 365, lastDone: Date.now() - 200 * 86400000 }
+  ];
+  let maintenanceItems = JSON.parse(localStorage.getItem("jeff_project_box_maint_v1") || "null") || DEFAULT_MAINTENANCE;
+  let appHistoryLog = JSON.parse(localStorage.getItem("jeff_project_box_applog_v1") || "null") || [];
+  let specVault = JSON.parse(localStorage.getItem("jeff_project_box_vault_v1") || "null") || [];
 
   let activeCategory = "ALL";
   let expandedId = null;
   let expandedTodoId = null;
   let checkedArchiveIds = new Set();
+  let draftFishPhoto = "";
+  let draftVaultPhoto = "";
 
   function saveYardPlants() { localStorage.setItem("jeff_project_box_yard_plants_v1", JSON.stringify(yardPlants)); }
   function savePondSpecsState() { localStorage.setItem("jeff_project_box_pond_specs_v1", JSON.stringify(pondSpecs)); }
   function saveFishInventory() { localStorage.setItem("jeff_project_box_fish_v1", JSON.stringify(fishInventory)); }
+  function saveMaintenance() { localStorage.setItem("jeff_project_box_maint_v1", JSON.stringify(maintenanceItems)); }
+  function saveAppLog() { localStorage.setItem("jeff_project_box_applog_v1", JSON.stringify(appHistoryLog)); }
+  function saveSpecVault() { localStorage.setItem("jeff_project_box_vault_v1", JSON.stringify(specVault)); }
 
   function toggleTheme() {
     document.body.classList.toggle("light-theme");
@@ -735,7 +839,7 @@
     if (btn) btn.textContent = "🌙 Dark";
   }
 
-  // To-Do State — ALL 45 active items reset to "none" (no priority color until chosen by user)
+  // To-Do State
   const DEFAULT_TODOS = [
     { id: "td_01", text: "Transfer home title to trust", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
     { id: "td_02", text: "Sliding door wheels", category: "Handy & Shop Repairs", priority: "none", done: false, remindAt: "" },
@@ -836,7 +940,6 @@
 
   let todos = JSON.parse(localStorage.getItem("jeff_project_box_todos_v1") || "null") || DEFAULT_TODOS;
 
-  // One-time merge: restore missing td_01..td_45 & archived Keep items even if localStorage only had 10
   (function syncKeepArchiveAndDefaults() {
     const existingIds = new Set(todos.map(t => t.id));
     let changed = false;
@@ -863,7 +966,6 @@
     if (changed) localStorage.setItem("jeff_project_box_todos_v1", JSON.stringify(todos));
   })();
 
-  // One-time migration: reset all existing To-Do items to "none" (no priority color)
   (function resetPriorityColorsOnce() {
     if (localStorage.getItem("jeff_project_box_prio_reset_v2")) return;
     todos.forEach(t => { if (!t.done) t.priority = "none"; });
@@ -921,8 +1023,8 @@
     document.getElementById("tabProjects").classList.toggle("active", tab === "projects");
     document.getElementById("tabYard").classList.toggle("active", tab === "yard");
     document.getElementById("tabCodespace").classList.toggle("active", tab === "codespace");
-    if (tab === "todos") { initTodoSelects(); updateNotifBtnLabel(); renderTodos(); renderArchiveTodos(); }
-    if (tab === "yard") { renderYardView(); }
+    if (tab === "todos") { initTodoSelects(); updateNotifBtnLabel(); renderTodos(); renderArchiveTodos(); renderMaintenance(); renderVault(); }
+    if (tab === "yard") { renderYardView(); renderAppLog(); }
     if (tab === "codespace") {
       document.getElementById("csWorkerUrl").value = workerUrl;
       document.getElementById("csGarageStock").value = garageStock.join(", ");
@@ -941,9 +1043,8 @@
     else renderTodos();
   }
 
-  // Yard, Plants, Pond & Fish Rendering (No duplicated To-Do list)
+  // Yard, Plants, Pond & Fish Rendering
   function renderYardView() {
-    // Plants
     const badge = document.getElementById("plantCountBadge");
     if (badge) badge.textContent = yardPlants.length;
     const listEl = document.getElementById("yardPlantList");
@@ -971,7 +1072,6 @@
       `).join("");
     }
 
-    // Pond Hero
     const heroThumb = document.getElementById("pondHeroThumb");
     if (heroThumb) {
       heroThumb.innerHTML = pondSpecs.photo ? `<img src="${pondSpecs.photo}" alt="Pond" />` : "🌊";
@@ -995,7 +1095,6 @@
       document.getElementById("chemGallons").value = pondSpecs.gallons;
     }
 
-    // Fish Inventory
     const fBadge = document.getElementById("fishCountBadge");
     if (fBadge) fBadge.textContent = fishInventory.length;
     const fList = document.getElementById("fishList");
@@ -1088,14 +1187,154 @@
       name,
       count: document.getElementById("newFishCount").value.trim(),
       notes: document.getElementById("newFishNotes").value.trim(),
-      photo: ""
+      photo: draftFishPhoto || ""
     });
+    draftFishPhoto = "";
+    const wrap = document.getElementById("newFishPhotoPreviewWrap");
+    if (wrap) wrap.style.display = "none";
     saveFishInventory();
     document.getElementById("newFishName").value = "";
     document.getElementById("newFishCount").value = "";
     document.getElementById("newFishNotes").value = "";
     renderYardView();
     showToast(`Added ${name}!`);
+  }
+
+  // Recurring Maintenance Tracker
+  function getMaintStatus(item) {
+    const daysSince = Math.floor((Date.now() - (item.lastDone || Date.now())) / 86400000);
+    const daysLeft = (item.intervalDays || 30) - daysSince;
+    if (daysLeft < 0) return { cls: "overdue", label: `Overdue ${Math.abs(daysLeft)}d` };
+    if (daysLeft <= 7) return { cls: "due", label: `Due in ${daysLeft}d` };
+    return { cls: "ok", label: `OK · ${daysLeft}d left` };
+  }
+  function renderMaintenance() {
+    const list = document.getElementById("maintList");
+    const badge = document.getElementById("maintDueBadge");
+    if (!list) return;
+    let dueCount = 0;
+    const html = maintenanceItems.map(item => {
+      const st = getMaintStatus(item);
+      if (st.cls !== "ok") dueCount++;
+      const lastStr = item.lastDone ? new Date(item.lastDone).toLocaleDateString() : "Never";
+      return `
+        <div class="maint-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:0.95rem; color:var(--text);">${item.title}</strong>
+            <span class="status-badge ${st.cls}">${st.label}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--muted); flex-wrap:wrap; gap:6px;">
+            <span>${item.area} · Every ${item.intervalDays}d · Last: ${lastStr}</span>
+            <div style="display:flex; gap:5px;">
+              <button class="small success" onclick="markMaintDone('${item.id}')">✓ Mark Done</button>
+              <button class="small danger" style="padding:3px 7px;" onclick="deleteMaintItem('${item.id}')">✕</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+    if (badge) badge.textContent = dueCount > 0 ? `${dueCount} Due` : "All OK";
+    list.innerHTML = html || `<div style="font-size:0.84rem; color:var(--muted); text-align:center; padding:8px;">No recurring items yet.</div>`;
+  }
+  function addMaintItem() {
+    const title = document.getElementById("newMaintTitle")?.value.trim();
+    if (!title) { showToast("Enter a task name."); return; }
+    maintenanceItems.unshift({
+      id: `mt_${Date.now()}`,
+      title,
+      area: document.getElementById("newMaintArea").value,
+      intervalDays: Math.max(1, Number(document.getElementById("newMaintDays").value) || 30),
+      lastDone: Date.now()
+    });
+    document.getElementById("newMaintTitle").value = "";
+    saveMaintenance(); renderMaintenance(); showToast(`Added recurring task: ${title}`);
+  }
+  function markMaintDone(id) {
+    const item = maintenanceItems.find(x => x.id === id);
+    if (!item) return;
+    item.lastDone = Date.now();
+    saveMaintenance(); renderMaintenance(); showToast(`Logged "${item.title}" as done today!`);
+  }
+  function deleteMaintItem(id) {
+    maintenanceItems = maintenanceItems.filter(x => x.id !== id);
+    saveMaintenance(); renderMaintenance();
+  }
+
+  // Lawn & Pond Application History Log
+  function renderAppLog() {
+    const today = new Date().toISOString().slice(0, 10);
+    const yDate = document.getElementById("yardLogDate"); if (yDate && !yDate.value) yDate.value = today;
+    const yardEntries = appHistoryLog;
+    const yCount = document.getElementById("yardAppLogCount"); if (yCount) yCount.textContent = yardEntries.length;
+    const buildRows = (arr) => arr.length ? arr.map(e => `
+      <div class="log-row">
+        <div>
+          <strong style="color:var(--text);">${e.product}</strong> <span style="color:var(--green); font-weight:700;">— ${e.amount}</span><br/>
+          <span style="font-size:0.75rem; color:var(--muted);">${e.date} · ${e.zone}</span>
+        </div>
+        <button class="small danger" style="padding:2px 7px;" onclick="deleteAppLogEntry('${e.id}')">✕</button>
+      </div>`).join("") : `<div style="font-size:0.82rem; color:var(--muted); text-align:center; padding:6px;">No applications logged yet.</div>`;
+    const yList = document.getElementById("yardAppLogList"); if (yList) yList.innerHTML = buildRows(yardEntries);
+  }
+  function addAppLogEntry() {
+    const date = (document.getElementById("yardLogDate")?.value) || new Date().toISOString().slice(0, 10);
+    const zone = document.getElementById("yardLogZone")?.value || "Front";
+    const product = document.getElementById("yardLogProduct")?.value.trim();
+    const amount = document.getElementById("yardLogAmount")?.value.trim() || "—";
+    if (!product) { showToast("Enter a product or treatment name."); return; }
+    appHistoryLog.unshift({ id: `log_${Date.now()}`, date, zone, product, amount });
+    saveAppLog();
+    document.getElementById("yardLogProduct").value = "";
+    document.getElementById("yardLogAmount").value = "";
+    renderAppLog(); showToast(`Logged ${product} (${zone})!`);
+  }
+  function deleteAppLogEntry(id) {
+    appHistoryLog = appHistoryLog.filter(x => x.id !== id);
+    saveAppLog(); renderAppLog();
+  }
+
+  // Home Spec / Warranty / Receipt Vault
+  function renderVault() {
+    const list = document.getElementById("vaultList");
+    const badge = document.getElementById("vaultCountBadge");
+    if (badge) badge.textContent = specVault.length;
+    if (!list) return;
+    list.innerHTML = specVault.length ? specVault.map(v => `
+      <div class="plant-card" style="border-left-color:var(--accent);">
+        <div class="inv-row">
+          <div class="inv-thumb" onclick="${v.photo ? `openPhotoModal('${v.photo}')` : `triggerPhotoChooser('vault_item', '${v.id}')`}">
+            ${v.photo ? `<img src="${v.photo}" alt="${v.title}" />` : "🗄️"}
+          </div>
+          <div class="inv-content">
+            <div class="plant-title">${v.title}</div>
+            <div class="plant-sub">${v.area || "Home"}</div>
+            <div class="plant-meta">${v.specs || "No specs saved."}</div>
+            <div class="btn-row" style="margin-top:6px;">
+              <button class="small" onclick="triggerPhotoChooser('vault_item', '${v.id}')">📷 Photo</button>
+              <button class="small danger" onclick="deleteVaultItem('${v.id}')">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>`).join("") : `<div style="font-size:0.84rem; color:var(--muted); text-align:center; padding:8px;">Store model numbers, paint colors, filter pad sizes & receipt photos here.</div>`;
+  }
+  function addVaultItem() {
+    const title = document.getElementById("newVaultTitle")?.value.trim();
+    if (!title) { showToast("Enter an item name."); return; }
+    specVault.unshift({
+      id: `v_${Date.now()}`,
+      title,
+      area: document.getElementById("newVaultCat")?.value.trim() || "Home",
+      specs: document.getElementById("newVaultSpec")?.value.trim() || "",
+      photo: draftVaultPhoto || ""
+    });
+    draftVaultPhoto = "";
+    const wrap = document.getElementById("newVaultPhotoPreviewWrap");
+    if (wrap) wrap.style.display = "none";
+    ["newVaultTitle", "newVaultCat", "newVaultSpec"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+    saveSpecVault(); renderVault(); showToast(`Saved ${title} to Vault!`);
+  }
+  function deleteVaultItem(id) {
+    specVault = specVault.filter(x => x.id !== id);
+    saveSpecVault(); renderVault();
   }
 
   // Categories
@@ -1151,8 +1390,6 @@
     const ownedCount = (p.materials || []).filter(m => m.owned).length;
     const totalSteps = (p.phases || []).reduce((acc, ph) => acc + (ph.steps || []).length, 0);
     const doneStepsCount = (p.completedSteps || []).length;
-    const timer = p.timer || { elapsedSec: 0, running: false, startedAt: null };
-    const totalSec = timer.elapsedSec + (timer.running && timer.startedAt ? Math.floor((Date.now() - timer.startedAt) / 1000) : 0);
 
     let bodyHTML = "";
     if (isOpen) {
@@ -1222,12 +1459,12 @@
 
           ${refStrip}
 
-          <details open>
+          <details>
             <summary>🛠️ Tools Required (${(p.tools || []).length}) <span>▾</span></summary>
             <div class="details-content">${toolsHTML}</div>
           </details>
 
-          <details open>
+          <details>
             <summary>
               <span>📦 Materials & Buy List (${ownedCount}/${matCount} In Garage)</span>
               <button class="small success" onclick="event.preventDefault(); copyProjectBuyList('${p.id}')">🛒 Copy Needed</button>
@@ -1235,12 +1472,12 @@
             <div class="details-content">${matsHTML}</div>
           </details>
 
-          <details open>
+          <details>
             <summary>📋 Step-by-Step Build Phases (${doneStepsCount}/${totalSteps} Done) <span>▾</span></summary>
             <div class="details-content">${phasesHTML}</div>
           </details>
 
-          <details ${(p.photos && p.photos.length) ? "open" : ""}>
+          <details>
             <summary>
               <span>📸 Project Photos (${(p.photos || []).length})</span>
               <button class="small primary" onclick="event.preventDefault(); triggerPhotoChooser('project', '${p.id}')">➕ Add Photo</button>
@@ -1297,7 +1534,6 @@
   function toggleMaterialOwned(id, idx) { const p = projects.find(x => x.id === id); if (p && p.materials[idx]) { p.materials[idx].owned = !p.materials[idx].owned; saveState(); renderProjects(); } }
   function updateProjectNotes(id, val) { const p = projects.find(x => x.id === id); if (p) { p.notes = val; saveState(); showToast("Notes saved"); } }
   function deleteProject(id) {
-    if (!confirm("Delete this project from My Project Box?")) return;
     projects = projects.filter(x => x.id !== id);
     saveState(); renderCategories(); renderProjects(); showToast("Project deleted");
   }
@@ -1472,7 +1708,6 @@
     try {
       const parsed = JSON.parse(document.getElementById("csEditor").value);
       if (!Array.isArray(parsed)) { showToast("Requires a JSON array."); return; }
-      if (!confirm(`Replace all projects?`)) return;
       projects = parsed.map(p => applyGarageStockMatch(p)); saveState(); renderCategories(); renderProjects(); showToast("Replaced!");
     } catch (e) { showToast("Invalid JSON syntax."); }
   }
@@ -1541,7 +1776,6 @@
   function approveDeleteCheckedArchive() {
     const count = checkedArchiveIds.size;
     if (!count) return;
-    if (!confirm(`Permanently delete ${count} checked archived task(s)?`)) return;
     todos = todos.filter(t => !checkedArchiveIds.has(t.id));
     checkedArchiveIds.clear();
     saveTodos(); renderArchiveTodos(); showToast(`Deleted ${count} archived task(s).`);
@@ -1650,23 +1884,6 @@
   }
 
   // Timers & Steps
-  function formatDuration(sec) { return `${Math.floor(sec / 3600)}h ${String(Math.floor((sec % 3600) / 60)).padStart(2, "0")}m ${String(sec % 60).padStart(2, "0")}s`; }
-  function toggleProjectTimer(id) {
-    const p = projects.find(x => x.id === id); if (!p) return;
-    if (!p.timer) p.timer = { elapsedSec: 0, running: false, startedAt: null };
-    if (p.timer.running) { p.timer.elapsedSec += Math.floor((Date.now() - p.timer.startedAt) / 1000); p.timer.running = false; p.timer.startedAt = null; }
-    else { p.timer.running = true; p.timer.startedAt = Date.now(); }
-    saveState(); renderProjects();
-  }
-  function resetProjectTimer(id) { const p = projects.find(x => x.id === id); if (!p) return; p.timer = { elapsedSec: 0, running: false, startedAt: null }; saveState(); renderProjects(); showToast("Timer reset."); }
-  setInterval(() => {
-    projects.forEach(p => {
-      if (p.timer && p.timer.running && p.timer.startedAt) {
-        const total = p.timer.elapsedSec + Math.floor((Date.now() - p.timer.startedAt) / 1000);
-        document.querySelectorAll(`[data-timer-id="${p.id}"]`).forEach(el => { el.textContent = formatDuration(total); });
-      }
-    });
-  }, 1000);
   function toggleProjectStep(id, sKey) {
     const p = projects.find(x => x.id === id); if (!p) return;
     if (!p.completedSteps) p.completedSteps = [];
@@ -1683,7 +1900,7 @@
     window.open(`https://gemini.google.com/app?q=${encodeURIComponent(prompt)}`, "_blank", "noopener");
   }
 
-  // Camera + Gallery Photo Chooser EVERYWHERE
+  // Camera + Gallery Photo Chooser
   let pendingPhotoTarget = null;
   function triggerPhotoChooser(type, id) {
     pendingPhotoTarget = { type, id };
@@ -1725,6 +1942,19 @@
         } else if (type === "fish") {
           const f = fishInventory.find(x => x.id === id);
           if (f) { f.photo = dataUrl; saveFishInventory(); renderYardView(); showToast("Fish thumbnail updated!"); }
+        } else if (type === "new_fish") {
+          draftFishPhoto = dataUrl;
+          document.getElementById("newFishPhotoPreview").src = dataUrl;
+          document.getElementById("newFishPhotoPreviewWrap").style.display = "flex";
+          showToast("Fish photo ready — tap ✨ AI Fish Diagnosis!");
+        } else if (type === "new_vault") {
+          draftVaultPhoto = dataUrl;
+          document.getElementById("newVaultPhotoPreview").src = dataUrl;
+          document.getElementById("newVaultPhotoPreviewWrap").style.display = "flex";
+          showToast("Label/receipt photo attached!");
+        } else if (type === "vault_item") {
+          const v = specVault.find(x => x.id === id);
+          if (v) { v.photo = dataUrl; saveSpecVault(); renderVault(); showToast("Vault photo updated!"); }
         } else if (type === "pond_hero") {
           pondSpecs.photo = dataUrl; savePondSpecsState(); renderYardView(); showToast("Pond hero photo updated!");
         }
@@ -1738,7 +1968,7 @@
   function openPhotoModal(src) { document.getElementById("photoModalImg").src = src; document.getElementById("photoModal").style.display = "flex"; }
   function closePhotoModal() { document.getElementById("photoModal").style.display = "none"; }
 
-  // In-App AI Assistant Modal with Auto-Fill
+  // In-App AI Assistant Modal
   let aiContext = { type: "", id: null, lastAnswer: "" };
   function openAiModal(type, id, label) {
     aiContext = { type, id, lastAnswer: "" };
@@ -1770,7 +2000,7 @@
         return;
       }
     } catch (e) {}
-    aiContext.lastAnswer = `AI Answer Preview (connect /ask endpoint on Worker for live responses):\n\nTopic: ${aiContext.type}\nQuestion: ${q}\n\nTap "Open in Gemini" above to get a full live answer right now, or update worker.js to enable direct in-app replies.`;
+    aiContext.lastAnswer = `Could not reach Worker /ask endpoint. Tap "Open in Gemini" above for a live answer.`;
     box.textContent = aiContext.lastAnswer;
     document.getElementById("aiApplyRow").style.display = "flex";
   }
@@ -1788,9 +2018,12 @@
     } else if (aiContext.type === "plant_id") {
       document.getElementById("newPlantCare").value = ans.slice(0, 220);
       showToast("Auto-filled into Add Plant form!");
-    } else if (aiContext.type === "fish_health" && aiContext.id) {
+    } else if (aiContext.type === "fish_health" && aiContext.id && aiContext.id !== "draft") {
       const f = fishInventory.find(x => x.id === aiContext.id);
       if (f) { f.notes = ans.slice(0, 240); saveFishInventory(); renderYardView(); showToast("Auto-filled into fish health notes!"); }
+    } else if (aiContext.type === "fish_health" && aiContext.id === "draft") {
+      document.getElementById("newFishNotes").value = ans.slice(0, 240);
+      showToast("Auto-filled into new fish notes!");
     } else if (aiContext.type === "pond_specs") {
       pondSpecs.desc = (pondSpecs.desc ? pondSpecs.desc + " | " : "") + ans.slice(0, 200);
       savePondSpecsState(); renderYardView(); showToast("Auto-filled into Pond specs!");
@@ -1831,7 +2064,7 @@
     const a = document.createElement("a"); a.href = url; a.download = `reminder-${t.id}.ics`; a.click(); URL.revokeObjectURL(url);
   }
 
-  // Live Physical Touch Drag-and-Drop (ONLY reorders & toasts when actually moved)
+  // Live Physical Touch Drag-and-Drop
   let dragState = null;
   function startTouchDrag(e, type, id) {
     if (e.button !== undefined && e.button !== 0) return;
@@ -1882,7 +2115,6 @@
       const { type: dType, id: srcId, targetId, placeAfter, moved } = dragState;
       dragState = null;
 
-      // Only reorder and show toast if the user actually dragged past threshold to a new target
       if (moved && targetId && srcId !== targetId) {
         const arr = dType === "todo" ? todos : projects;
         const fromIdx = arr.findIndex(x => x.id === srcId);
@@ -1916,6 +2148,9 @@
   updateTodoBadge();
   renderTodos();
   renderArchiveTodos();
+  renderMaintenance();
+  renderVault();
+  renderAppLog();
 </script>
 </body>
 </html>
